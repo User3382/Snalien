@@ -1,0 +1,333 @@
+local screenW = love.graphics.getWidth()
+local screenH = love.graphics.getHeight()
+
+local variety = 5
+
+function offscreen(obj, size)
+    return obj.x > screenW + size or
+            obj.x + obj.w < 0 - size or
+            obj.y > screenH + size or
+            obj.y + obj.h < 0 - size
+end
+
+function AABBcollision(obj1,obj2)
+    return obj1.x + obj1.w  > obj2.x and
+            obj2.x + obj2.w > obj1.x and
+            obj1.y + obj1.h > obj2.y and
+            obj2.y + obj2.h > obj1.y
+end
+
+local sheeps = {alien = {},
+                white = {}                
+}
+
+local player = {}
+local ctrlbox = {}
+
+local crosshair = {}
+
+local tiles = 48
+local cols = math.ceil(screenW/tiles)+10
+local rows = math.ceil(screenH/tiles)+10
+
+local map = {}
+local quads = {}
+
+local mx = love.mouse.getX()
+local my = love.mouse.getY()
+
+
+function makepatch(top,left,h,w)
+    local bottom = top + h -1 
+    local right = left + w -1
+
+    if left-1 <1 then return end
+    if right+1 > cols then return end
+    if top-1 < 1 then return end
+    if bottom+1 > rows then return end
+
+    for row = top, bottom do
+        for col = left, right do
+            map[row][col] = 6
+        end
+    end
+
+    for col = left, right do
+
+        map[top - 1][col] = 2
+        map[bottom + 1][col] = 5
+    end
+    
+    for row = top, bottom do
+        
+        map[row][left-1] = 3
+        map[row][right+1] = 4
+    end
+end
+
+local peopleimg = {}
+
+    function SpawnNormal()
+        while #sheeps.white <normal do
+            local angle = love.math.random() *2 *math.pi
+
+            local sheep = {
+                x = love.math.random(100, screenW- 100),
+                y = love.math.random(100, screenH- 100),
+                w = 33,
+                h = 45,
+
+                movecd = love.math.random(1,3),
+                movespeed = 50,
+                movetime = love.math.random(1,3),
+                ix = math.cos(angle),
+                iy = math.sin(angle),
+                ctrl = false,
+                flipx = 0,
+                flipy = 0,
+                isalien = false,
+                img = love.math.random(1,variety)
+            }
+
+            table.insert(sheeps.white, sheep)
+        end
+    end
+
+    function SpawnAlien()
+        while #sheeps.alien <totalalien do
+            local angle = love.math.random() *2 *math.pi
+
+            local sheep = {
+                x = love.math.random(100, screenW- 100),
+                y = love.math.random(100, screenH- 100),
+                w = 33,
+                h = 45,
+
+                movecd = love.math.random(1,3),
+                movespeed = 50,
+                movetime = love.math.random(1,3),
+                ix = math.cos(angle),
+                iy = math.sin(angle),
+                flashcd = love.math.random(3,6),
+                flashtime = love.math.random(100,250)/1000,
+                flash = false,
+                isalien = true,
+                img = love.math.random(1,variety)
+            }
+
+            table.insert(sheeps.alien, sheep)
+        end
+    end
+
+function love.load()
+
+    font = love.graphics.newFont(100)
+    ont = love.graphics.newFont(20)
+
+    totalalien = 33  ----- 
+    normal = 200  ------ max 1500, least 200
+
+    love.mouse.setVisible(false)
+    love.graphics.setDefaultFilter("nearest","nearest")
+
+    bgm = love.audio.newSource("Game Jam BGM.wav", "stream")
+    bgm:setLooping(true)
+    bgm:setVolume(0.4)
+    bgm:play()
+
+    shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
+
+    crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
+    
+    tilesimg = love.graphics.newImage("Grass Tileset.png")
+    
+    quads[1] = love.graphics.newQuad(0,0,16,16, tilesimg) -- grass
+    quads[2] = love.graphics.newQuad(32,0,16,16,tilesimg) -- top dirt
+    quads[3] = love.graphics.newQuad(16,16,16,16, tilesimg) -- left dirt
+    quads[4] = love.graphics.newQuad(48,16, 16,16, tilesimg) -- right dirt
+    quads[5] = love.graphics.newQuad(32, 32, 16,16, tilesimg) -- bottom dirt
+    quads[6] = love.graphics.newQuad(32, 16, 16, 16, tilesimg) -- dirt
+
+    for row = 1, rows, 1 do
+        map[row] = {}
+        for col = 1, cols do
+            map[row][col] = 1
+        end
+    end
+
+    makepatch(3,4,5,6)
+    makepatch(10,10,2,3)
+    makepatch(23,23,4,3)
+    makepatch(20,5,4,4)
+    makepatch(6,23,6,8)
+
+    peopleimg[1] = love.graphics.newImage("Red Guy.png")
+    peopleimg[2] = love.graphics.newImage("Orange Guy.png")
+    peopleimg[3] = love.graphics.newImage("Mcd Guy.png")
+    peopleimg[4] = love.graphics.newImage("Drool Guy.png")
+    peopleimg[5] = love.graphics.newImage("Blondie.png")
+
+    SpawnNormal()
+    SpawnAlien()
+
+    shoot = false
+    life = 2
+    showstats = false
+    gameover = false
+    kills = 0
+end
+
+function love.update(dt)
+    if gameover then return end
+
+    mx = love.mouse.getX()
+    my = love.mouse.getY()
+    crosshair.x = mx 
+    crosshair.y = my
+
+    if kills >=3 then
+        normal = normal + 119
+        sheeps.normal = {}
+        SpawnNormal()
+        kills = 0
+    end
+
+    if totalalien <= 24 then
+        variety = 2
+    end
+
+    if love.keyboard.isDown("tab") then
+        showstats = true
+    else
+        showstats = false
+    end
+
+    for i, p in ipairs(sheeps.alien) do
+        p.flashcd = p.flashcd - dt
+        if p.flashcd <= 0 then
+            p.flash = true
+            if p.flashtime > 0 then
+                p.flashtime = p.flashtime - dt
+            else
+                p.flash = false
+                p.flashcd = love.math.random(3,6)
+                p.flashtime = love.math.random(100,250)/1000
+            end
+        end
+    end
+
+    for i, p in ipairs({sheeps.alien, sheeps.white}) do
+        for a, e in ipairs(p) do
+            e.movecd = e.movecd - dt
+            if e.movecd <= 0 then
+                e.movetime = e.movetime-dt
+                if e.movetime > 0 then
+                    if offscreen(e, 20) then
+                        local centerx = screenW/2
+                        local centery = screenH/2
+
+                        local dx = love.math.random(10, screenW - 10)
+                        local dy = love.math.random(10, screenH - 10)
+
+                        local Cangle = math.atan2(dx, dy)
+                        e.x = dx
+                        e.y = dy-- bugged? yes i know but its kinda better LOL
+                    else
+                        e.x = e.x + e.ix *e.movespeed*dt
+                        e.y = e.y + e.iy *e.movespeed*dt
+                    end
+                else
+                    e.angle = love.math.random() * 2 * math.pi
+                    e.movecd = love.math.random(2,4)
+                    e.movetime = love.math.random(1,3)
+                    e.ix = math.cos(e.angle)
+                    e.iy = math.sin(e.angle)
+                end
+            end
+        end
+    end
+end
+
+function love.mousepressed(x, y, button)
+    if button == 1 then
+        shootsfx:stop()
+        shootsfx:play()
+        shoot = true
+        for i, p  in ipairs({sheeps.white, sheeps.alien}) do
+            for a, e in ipairs(p) do
+                if e.x + e.w > x and
+                    e.y + e.h > y and
+                    y > e.y and
+                    x > e.x then
+                        if e.isalien == true then
+                            table.remove(sheeps.alien, a)
+                            kills = kills+1
+                        else
+                            life = life -1
+                            if life <=0 then
+                                gameover = true
+                            end
+                        end
+                end
+            end
+        end
+    end
+    
+end
+
+
+
+function love.draw()
+
+    if gameover then return end
+
+    love.graphics.setBackgroundColor(0.1,0.1,0.1)
+
+    love.graphics.setColor(0.8,0.8,0.8)
+
+    for row = 1, rows do
+        for col = 1, cols do
+            local tile = map[row][col]
+            local x = (col -1)*tiles
+            local y = (row-1)*tiles
+            
+            love.graphics.draw(tilesimg,quads[tile],x,y,0,3,3)
+        end
+    end
+
+    
+
+    for i, p in ipairs(sheeps.alien) do
+
+        local img = peopleimg[p.img]
+        love.graphics.setColor(0,0,0)
+
+        if p.flash == true then
+            love.graphics.setColor(1,0,0)
+        else
+            love.graphics.setColor(0.8,0.8,0.8)
+        end
+
+        love.graphics.draw(img, p.x, p.y, 0, 3, 3)
+    end
+
+
+    for i, p in ipairs(sheeps.white) do
+        local img = peopleimg[p.img]
+        love.graphics.setColor(0,0,0)
+        love.graphics.setColor(0.8,0.8,0.8)
+
+        love.graphics.draw(img, p.x, p.y, 0, 3, 3)
+    end
+
+    love.graphics.setColor(1,1,1)
+    love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth()/2, crosshair.img:getHeight()/2)
+
+    if showstats == true then
+        love.graphics.setFont(ont)
+        love.graphics.print(#sheeps.alien .. "/" .. totalalien, 0,100, 100, 4, 4)
+
+        love.graphics.setFont(font)
+        love.graphics.printf(life, screenW/2, screenH/2, 100, 'center' )
+    end
+end
