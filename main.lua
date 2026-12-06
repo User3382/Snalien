@@ -1,4 +1,4 @@
-local screenW = love.graphics.getWidth()
+local screenW = love.graphics.getWidth() --hie
 local screenH = love.graphics.getHeight()
 
 local variety = 5
