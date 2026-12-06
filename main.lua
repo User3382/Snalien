@@ -1,5 +1,5 @@
-local screenW = love.graphics.getWidth() --hie
-local screenH = love.graphics.getHeight()
+local screenW = 1280 --hie
+local screenH = 720
 
 local variety = 5
 
@@ -35,6 +35,11 @@ local quads = {}
 
 local mx = love.mouse.getX()
 local my = love.mouse.getY()
+
+local scale = 1
+local offsetX = 0
+local offsetY = 0
+
 
 
 function makepatch(top,left,h,w)
@@ -130,6 +135,8 @@ function love.load()
     love.mouse.setVisible(false)
     love.graphics.setDefaultFilter("nearest","nearest")
 
+    canvas = love.graphics.newCanvas(screenW,screenH)
+
     bgm = love.audio.newSource("Game Jam BGM.wav", "stream")
     bgm:setLooping(true)
     bgm:setVolume(0.4)
@@ -180,8 +187,8 @@ end
 function love.update(dt)
     if gameover then return end
 
-    mx = love.mouse.getX()
-    my = love.mouse.getY()
+    mx = (love.mouse.getX()- love.graphics.getWidth()/2)/scale + screenW/2
+    my = (love.mouse.getY()-love.graphics.getHeight()/2)/scale +screenH/2
     crosshair.x = mx 
     crosshair.y = my
 
@@ -255,15 +262,16 @@ function love.mousepressed(x, y, button)
         shoot = true
         for i, p  in ipairs({sheeps.white, sheeps.alien}) do
             for a, e in ipairs(p) do
-                if e.x + e.w > x and
-                    e.y + e.h > y and
-                    y > e.y and
-                    x > e.x then
+                if e.x + e.w > (x - love.graphics.getWidth()/2)/scale and
+                    e.y + e.h > (y - love.graphics.getHeight()/2)/scale and
+                    (y - love.graphics.getHeight()/2)/scale > e.y and
+                    (x - love.graphics.getWidth()/2)/scale > e.x then
                         if e.isalien == true then
                             table.remove(sheeps.alien, a)
                             kills = kills+1
                         else
                             life = life -1
+
                             if life <=0 then
                                 gameover = true
                             end
@@ -280,6 +288,9 @@ end
 function love.draw()
 
     if gameover then return end
+
+    love.graphics.setCanvas(canvas)
+    love.graphics.clear()
 
     love.graphics.setBackgroundColor(0.1,0.1,0.1)
 
@@ -330,4 +341,10 @@ function love.draw()
         love.graphics.setFont(font)
         love.graphics.printf(life, screenW/2, screenH/2, 100, 'center' )
     end
+
+    love.graphics.setCanvas()
+
+    scale = math.min(love.graphics.getHeight()/screenH, love.graphics.getWidth()/screenW)
+
+    love.graphics.draw(canvas, love.graphics.getWidth()/2, love.graphics.getHeight()/2 ,0, scale, scale, screenW/2 , screenH/2)
 end
