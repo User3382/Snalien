@@ -5,16 +5,16 @@ local variety = 5
 
 function offscreen(obj, size)
     return obj.x > screenW + size or
-            obj.x + obj.w < 0 - size or
-            obj.y > screenH + size or
-            obj.y + obj.h < 0 - size
+        obj.x + obj.w < 0 - size or
+        obj.y > screenH + size or
+        obj.y + obj.h < 0 - size
 end
 
-function AABBcollision(obj1,obj2)
-    return obj1.x + obj1.w  > obj2.x and
-            obj2.x + obj2.w > obj1.x and
-            obj1.y + obj1.h > obj2.y and
-            obj2.y + obj2.h > obj1.y
+function AABBcollision(obj1, obj2)
+    return obj1.x + obj1.w > obj2.x and
+        obj2.x + obj2.w > obj1.x and
+        obj1.y + obj1.h > obj2.y and
+        obj2.y + obj2.h > obj1.y
 end
 
 local player = {}
@@ -23,8 +23,8 @@ local ctrlbox = {}
 local crosshair = {}
 
 local tiles = 48
-local cols = math.ceil(screenW/tiles)+10
-local rows = math.ceil(screenH/tiles)+10
+local cols = math.ceil(screenW / tiles) + 10
+local rows = math.ceil(screenH / tiles) + 10
 
 local map = {}
 local quads = {}
@@ -38,14 +38,14 @@ local offsetY = 0
 
 
 
-function makepatch(top,left,h,w)
-    local bottom = top + h -1 
-    local right = left + w -1
+function makepatch(top, left, h, w)
+    local bottom = top + h - 1
+    local right = left + w - 1
 
-    if left-1 <1 then return end
-    if right+1 > cols then return end
-    if top-1 < 1 then return end
-    if bottom+1 > rows then return end
+    if left - 1 < 1 then return end
+    if right + 1 > cols then return end
+    if top - 1 < 1 then return end
+    if bottom + 1 > rows then return end
 
     for row = top, bottom do
         for col = left, right do
@@ -54,15 +54,13 @@ function makepatch(top,left,h,w)
     end
 
     for col = left, right do
-
         map[top - 1][col] = 2
         map[bottom + 1][col] = 5
     end
-    
+
     for row = top, bottom do
-        
-        map[row][left-1] = 3
-        map[row][right+1] = 4
+        map[row][left - 1] = 3
+        map[row][right + 1] = 4
     end
 end
 
@@ -71,70 +69,69 @@ local peopleimg = {}
 local drawable = {}
 
 
-    function SpawnNormal()
-        for i = 1,  normal, 1 do
-            local angle = love.math.random() *2 *math.pi
+function SpawnNormal()
+    for i = 1, normal, 1 do
+        local angle = love.math.random() * 2 * math.pi
 
-            local sheep = {
-                x = love.math.random(100, screenW- 100),
-                y = love.math.random(100, screenH- 100),
-                w = 22,
-                h = 30,
+        local sheep = {
+            x = love.math.random(100, screenW - 100),
+            y = love.math.random(100, screenH - 100),
+            w = 22,
+            h = 30,
 
-                movecd = love.math.random(1,5),
-                movespeed = 50,
-                movetime = love.math.random(1,3),
-                ix = math.cos(angle),
-                iy = math.sin(angle),
-                ctrl = false,
-                flipx = 0,
-                flipy = 0,
-                isalien = false,
-                img = love.math.random(1,variety)
-            }
+            movecd = love.math.random(1, 5),
+            movespeed = 50,
+            movetime = love.math.random(1, 3),
+            ix = math.cos(angle),
+            iy = math.sin(angle),
+            ctrl = false,
+            flipx = 0,
+            flipy = 0,
+            isalien = false,
+            img = love.math.random(1, variety)
+        }
 
-            table.insert(drawable, sheep)
-        end
+        table.insert(drawable, sheep)
     end
+end
 
-    function SpawnAlien()
-        for i = 1, totalalien,1 do
-            local angle = love.math.random() *2 *math.pi
+function SpawnAlien()
+    for i = 1, totalalien, 1 do
+        local angle = love.math.random() * 2 * math.pi
 
-            local sheep = {
-                x = love.math.random(100, screenW- 100),
-                y = love.math.random(100, screenH- 100),
-                w = 22,
-                h = 30,
+        local sheep = {
+            x = love.math.random(100, screenW - 100),
+            y = love.math.random(100, screenH - 100),
+            w = 22,
+            h = 30,
 
-                movecd = love.math.random(1,5),
-                movespeed = 50,
-                movetime = love.math.random(1,3),
-                ix = math.cos(angle),
-                iy = math.sin(angle),
-                flashcd = love.math.random(3,6),
-                flashtime = love.math.random(100,250)/1000,
-                flash = false,
-                isalien = true,
-                img = love.math.random(1,variety)
-            }
+            movecd = love.math.random(1, 5),
+            movespeed = 50,
+            movetime = love.math.random(1, 3),
+            ix = math.cos(angle),
+            iy = math.sin(angle),
+            flashcd = love.math.random(3, 6),
+            flashtime = love.math.random(100, 250) / 1000,
+            flash = false,
+            isalien = true,
+            img = love.math.random(1, variety)
+        }
 
-            table.insert(drawable, sheep)
-        end
+        table.insert(drawable, sheep)
     end
+end
 
 function love.load()
-
     font = love.graphics.newFont(100)
     ont = love.graphics.newFont(20)
 
-    totalalien = 3  ----- 
-    normal = 650  ------ max 1500, least 200
+    totalalien = 33 -----
+    normal = 500   ------ max 1500, least 200
 
     love.mouse.setVisible(false)
-    love.graphics.setDefaultFilter("nearest","nearest")
+    love.graphics.setDefaultFilter("nearest", "nearest")
 
-    canvas = love.graphics.newCanvas(screenW,screenH)
+    canvas = love.graphics.newCanvas(screenW, screenH)
 
     bgm = love.audio.newSource("Game Jam BGM.wav", "stream")
     bgm:setLooping(true)
@@ -143,14 +140,14 @@ function love.load()
 
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
-    
+
     tilesimg = love.graphics.newImage("Grass Tileset.png")
-    
-    quads[1] = love.graphics.newQuad(0,0,16,16, tilesimg) -- grass
-    quads[2] = love.graphics.newQuad(32,0,16,16,tilesimg) -- top dirt
-    quads[3] = love.graphics.newQuad(16,16,16,16, tilesimg) -- left dirt
-    quads[4] = love.graphics.newQuad(48,16, 16,16, tilesimg) -- right dirt
-    quads[5] = love.graphics.newQuad(32, 32, 16,16, tilesimg) -- bottom dirt
+
+    quads[1] = love.graphics.newQuad(0, 0, 16, 16, tilesimg)   -- grass
+    quads[2] = love.graphics.newQuad(32, 0, 16, 16, tilesimg)  -- top dirt
+    quads[3] = love.graphics.newQuad(16, 16, 16, 16, tilesimg) -- left dirt
+    quads[4] = love.graphics.newQuad(48, 16, 16, 16, tilesimg) -- right dirt
+    quads[5] = love.graphics.newQuad(32, 32, 16, 16, tilesimg) -- bottom dirt
     quads[6] = love.graphics.newQuad(32, 16, 16, 16, tilesimg) -- dirt
 
     for row = 1, rows, 1 do
@@ -160,11 +157,11 @@ function love.load()
         end
     end
 
-    makepatch(3,4,5,6)
-    makepatch(10,10,2,3)
-    makepatch(23,23,4,3)
-    makepatch(20,5,4,4)
-    makepatch(6,23,6,8)
+    makepatch(3, 4, 5, 6)
+    makepatch(10, 10, 2, 3)
+    makepatch(23, 23, 4, 3)
+    makepatch(20, 5, 4, 4)
+    makepatch(6, 23, 6, 8)
 
     peopleimg[1] = love.graphics.newImage("Red Guy.png")
     peopleimg[2] = love.graphics.newImage("Orange Guy.png")
@@ -185,13 +182,13 @@ end
 function love.update(dt)
     if gameover then return end
 
-    mx = (love.mouse.getX()- love.graphics.getWidth()/2)/scale + screenW/2
-    my = (love.mouse.getY()-love.graphics.getHeight()/2)/scale +screenH/2
-    crosshair.x = mx 
+    mx = (love.mouse.getX() - love.graphics.getWidth() / 2) / scale + screenW / 2
+    my = (love.mouse.getY() - love.graphics.getHeight() / 2) / scale + screenH / 2
+    crosshair.x = mx
     crosshair.y = my
 
-    if kills >=3 then
-        normal = normal + 119
+    if kills >= 3 then
+        normal = normal + 36
         drawable = {}
         totalalien = totalalien - 3
         SpawnAlien()
@@ -218,42 +215,42 @@ function love.update(dt)
                     e.flashtime = e.flashtime - dt
                 else
                     e.flash = false
-                    e.flashcd = love.math.random(3,6)
-                    e.flashtime = love.math.random(100,250)/1000
+                    e.flashcd = love.math.random(3, 6)
+                    e.flashtime = love.math.random(100, 250) / 1000
                 end
             end
         end
 
-            e.movecd = e.movecd - dt
-            if e.movecd <= 0 then
-                e.movetime = e.movetime-dt
-                if e.movetime > 0 then
-                    if offscreen(e, 20) then
-                        local centerx = screenW/2
-                        local centery = screenH/2
+        e.movecd = e.movecd - dt
+        if e.movecd <= 0 then
+            e.movetime = e.movetime - dt
+            if e.movetime > 0 then
+                if offscreen(e, 20) then
+                    local centerx = screenW / 2
+                    local centery = screenH / 2
 
-                        local dx = love.math.random(10, screenW - 10)
-                        local dy = love.math.random(10, screenH - 10)
+                    local dx = love.math.random(10, screenW - 10)
+                    local dy = love.math.random(10, screenH - 10)
 
-                        local Cangle = math.atan2(dx, dy)
-                        e.x = dx
-                        e.y = dy-- bugged? yes i know but its kinda better LOL
-                    else
-                        e.x = e.x + e.ix *e.movespeed*dt
-                        e.y = e.y + e.iy *e.movespeed*dt
-                    end
+                    local Cangle = math.atan2(dx, dy)
+                    e.x = dx
+                    e.y = dy     -- bugged? yes i know but its kinda better LOL
                 else
-                    e.angle = love.math.random() * 2 * math.pi
-                    e.movecd = love.math.random(2,4)
-                    e.movetime = love.math.random(1,3)
-                    e.ix = math.cos(e.angle)
-                    e.iy = math.sin(e.angle)
+                    e.x = e.x + e.ix * e.movespeed * dt
+                    e.y = e.y + e.iy * e.movespeed * dt
                 end
+            else
+                e.angle = love.math.random() * 2 * math.pi
+                e.movecd = love.math.random(2, 4)
+                e.movetime = love.math.random(1, 3)
+                e.ix = math.cos(e.angle)
+                e.iy = math.sin(e.angle)
+            end
         end
     end
 
-    table.sort(drawable, function (a, b)
-        return (a.y + a.h) < (b.y + b.h)        
+    table.sort(drawable, function(a, b)
+        return (a.y + a.h) < (b.y + b.h)
     end)
 end
 
@@ -262,77 +259,77 @@ function love.mousepressed(x, y, button)
         shootsfx:stop()
         shootsfx:play()
         shoot = true
-        for i, p  in ipairs({drawable}) do
-            for a, e in ipairs(p) do
-                if e.x + e.w > mx and
-                    e.y + e.h > my and
-                    my > e.y and
-                    mx > e.x then
-                        if e.isalien == true then
-                            table.remove(drawable, a)
-                            kills = kills+1
-                        else
-                            life = life -1
 
-                            if life <=0 then
-                                gameover = true
-                            end
-                        end
+        local top = 0
+
+        for i, e in ipairs(drawable) do
+            if e.x + e.w > mx and
+                e.y + e.h > my and
+                my > e.y and
+                mx > e.x then
+                top = i
+            end
+        end
+
+        if top ~= 0 then
+            if drawable[top].isalien == true then
+                table.remove(drawable, top)
+                kills = kills + 1
+            else
+                life = life - 1
+
+                if life <= 0 then
+                    gameover = true
                 end
             end
         end
     end
-    
 end
 
-
-
 function love.draw()
-
     if gameover then return end
 
     love.graphics.setCanvas(canvas)
     love.graphics.clear()
 
-    love.graphics.setBackgroundColor(0.1,0.1,0.1)
+    love.graphics.setBackgroundColor(0.1, 0.1, 0.1)
 
-    love.graphics.setColor(0.8,0.8,0.8)
+    love.graphics.setColor(0.8, 0.8, 0.8)
 
     for row = 1, rows do
         for col = 1, cols do
             local tile = map[row][col]
-            local x = (col -1)*tiles
-            local y = (row-1)*tiles
-            
-            love.graphics.draw(tilesimg,quads[tile],x,y,0,3,3)
+            local x = (col - 1) * tiles
+            local y = (row - 1) * tiles
+
+            love.graphics.draw(tilesimg, quads[tile], x, y, 0, 3, 3)
         end
     end
 
-    
+
 
     for i, p in ipairs(drawable) do
-
         local img = peopleimg[p.img]
-        love.graphics.setColor(0.8,0.8,0.8)
+        love.graphics.setColor(0.8, 0.8, 0.8)
 
         if p.isalien == true then
             if p.flash == true then
-                love.graphics.setColor(0,0,0)
+                love.graphics.setColor(0, 0, 0)
             else
-                love.graphics.setColor(0.8,0.8,0.8)
+                love.graphics.setColor(0.8, 0.8, 0.8)
             end
         end
 
         love.graphics.draw(img, p.x, p.y, 0, 2, 2)
     end
 
-    love.graphics.setColor(1,1,1)
-    love.graphics.rectangle("fill", 600, 600, 100, -1000) 
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.rectangle("fill", 600, 600, 100, -1000)
 
-    love.graphics.setColor(1,1,1)
-    love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth()/2, crosshair.img:getHeight()/2)
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth() / 2, crosshair.img:getHeight() / 2)
 
-    
+
 
     if showstats == true then
         love.graphics.setFont(ont)
@@ -341,20 +338,21 @@ function love.draw()
 
         for i, p in ipairs(drawable) do
             if p.isalien == true then
-                aliens = aliens +1
+                aliens = aliens + 1
             end
         end
 
-        love.graphics.print(aliens .. "/" .. totalalien, 0,100, 100, 4, 4)
+        love.graphics.print(aliens .. "/" .. totalalien, 0, 100, 100, 4, 4)
 
         love.graphics.setFont(font)
-        love.graphics.printf(life, screenW/2, screenH/2, 100, 'center' )
+        love.graphics.printf(life, screenW / 2, screenH / 2, 100, 'center')
     end
 
 
     love.graphics.setCanvas()
 
-    scale = math.min(love.graphics.getHeight()/screenH, love.graphics.getWidth()/screenW)
+    scale = math.min(love.graphics.getHeight() / screenH, love.graphics.getWidth() / screenW)
 
-    love.graphics.draw(canvas, love.graphics.getWidth()/2, love.graphics.getHeight()/2 ,0, scale, scale, screenW/2 , screenH/2)
+    love.graphics.draw(canvas, love.graphics.getWidth() / 2, love.graphics.getHeight() / 2, 0, scale, scale, screenW / 2,
+        screenH / 2)
 end
