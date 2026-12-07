@@ -125,8 +125,8 @@ function love.load()
     font = love.graphics.newFont(100)
     ont = love.graphics.newFont(20)
 
-    totalalien = 33 -----
-    normal = 100   ------ max 1500, least 200
+    totalalien = 33  ----- 
+    normal = 100  ------ max 1500, least 200
 
     love.mouse.setVisible(false)
     love.graphics.setDefaultFilter("nearest", "nearest")
