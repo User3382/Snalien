@@ -17,8 +17,6 @@ function AABBcollision(obj1, obj2)
         obj2.y + obj2.h > obj1.y
 end
 
-local player = {}
-local ctrlbox = {}
 
 local crosshair = {}
 
@@ -33,9 +31,6 @@ local mx = love.mouse.getX()
 local my = love.mouse.getY()
 
 local scale = 1
-local offsetX = 0
-local offsetY = 0
-
 
 
 function makepatch(top, left, h, w)
@@ -88,7 +83,8 @@ function SpawnNormal()
             flipx = 0,
             flipy = 0,
             isalien = false,
-            img = love.math.random(1, variety)
+            img = love.math.random(1, variety),
+            isbuilding = false
         }
 
         table.insert(drawable, sheep)
@@ -114,10 +110,46 @@ function SpawnAlien()
             flashtime = love.math.random(100, 250) / 1000,
             flash = false,
             isalien = true,
-            img = love.math.random(1, variety)
+            img = love.math.random(1, variety),
+            isbuilding = false
         }
 
         table.insert(drawable, sheep)
+    end
+end
+
+local totalbuilding = 6 ---- dont put too much
+
+local buildings = {}
+
+function MakeBuilding()
+    for i = 1,  totalbuilding do 
+        local attempts = 0
+        local overlap = false
+        local building
+
+        repeat 
+            overlap = false
+            attempts = attempts +1
+            building = {x = love.math.random(100, screenW - 100),
+                                w = 128,
+                                h = 256,
+                                img = love.math.random(1, #buildings),
+                                y = love.math.random(256, screenH - 256), --- change this too btw
+                                isbuilding = true
+        }
+
+        for i, p in ipairs(drawable) do
+            if p.isbuilding and AABBcollision(building, p) then
+                overlap = true
+            end
+        end
+
+        until not overlap or attempts > 50
+
+        if not overlap or attempts > 50 then
+            table.insert(drawable, building)
+        end
     end
 end
 
@@ -169,8 +201,12 @@ function love.load()
     peopleimg[4] = love.graphics.newImage("Drool Guy.png")
     peopleimg[5] = love.graphics.newImage("Blondie.png")
 
+    buildings[1] = love.graphics.newImage("GreenHouse.png")
+    buildings[2] = love.graphics.newImage("PinkHouse.png")
+
     SpawnNormal()
     SpawnAlien()
+    MakeBuilding()
 
     shoot = false
     life = 2
@@ -193,6 +229,7 @@ function love.update(dt)
         totalalien = totalalien - 3
         SpawnAlien()
         SpawnNormal()
+        MakeBuilding()
         kills = 0
     end
 
@@ -207,44 +244,46 @@ function love.update(dt)
     end
 
     for i, e in ipairs(drawable) do
-        if e.isalien then
-            e.flashcd = e.flashcd - dt
-            if e.flashcd <= 0 then
-                e.flash = true
-                if e.flashtime > 0 then
-                    e.flashtime = e.flashtime - dt
-                else
-                    e.flash = false
-                    e.flashcd = love.math.random(3, 6)
-                    e.flashtime = love.math.random(100, 250) / 1000
+        if e.isbuilding == false then
+            if e.isalien then
+                e.flashcd = e.flashcd - dt
+                if e.flashcd <= 0 then
+                    e.flash = true
+                    if e.flashtime > 0 then
+                        e.flashtime = e.flashtime - dt
+                    else
+                        e.flash = false
+                        e.flashcd = love.math.random(3, 6)
+                        e.flashtime = love.math.random(100, 250) / 1000
+                    end
                 end
             end
-        end
 
-        e.movecd = e.movecd - dt
-        if e.movecd <= 0 then
-            e.movetime = e.movetime - dt
-            if e.movetime > 0 then
-                if offscreen(e, 20) then
-                    local centerx = screenW / 2
-                    local centery = screenH / 2
+            e.movecd = e.movecd - dt
+            if e.movecd <= 0 then
+                e.movetime = e.movetime - dt
+                if e.movetime > 0 then
+                    if offscreen(e, 20) then
+                        local centerx = screenW / 2
+                        local centery = screenH / 2
 
-                    local dx = love.math.random(10, screenW - 10)
-                    local dy = love.math.random(10, screenH - 10)
+                        local dx = love.math.random(10, screenW - 10)
+                        local dy = love.math.random(10, screenH - 10)
 
-                    local Cangle = math.atan2(dx, dy)
-                    e.x = dx
-                    e.y = dy     -- bugged? yes i know but its kinda better LOL
+                        local Cangle = math.atan2(dx, dy)
+                        e.x = dx
+                        e.y = dy     -- bugged? yes i know but its kinda better LOL
+                    else
+                        e.x = e.x + e.ix * e.movespeed * dt
+                        e.y = e.y + e.iy * e.movespeed * dt
+                    end
                 else
-                    e.x = e.x + e.ix * e.movespeed * dt
-                    e.y = e.y + e.iy * e.movespeed * dt
+                    e.angle = love.math.random() * 2 * math.pi
+                    e.movecd = love.math.random(2, 4)
+                    e.movetime = love.math.random(1, 3)
+                    e.ix = math.cos(e.angle)
+                    e.iy = math.sin(e.angle)
                 end
-            else
-                e.angle = love.math.random() * 2 * math.pi
-                e.movecd = love.math.random(2, 4)
-                e.movetime = love.math.random(1, 3)
-                e.ix = math.cos(e.angle)
-                e.iy = math.sin(e.angle)
             end
         end
     end
@@ -275,7 +314,7 @@ function love.mousepressed(x, y, button)
             if drawable[top].isalien == true then
                 table.remove(drawable, top)
                 kills = kills + 1
-            else
+            elseif drawable[top].isbuilding == false then
                 life = life - 1
 
                 if life <= 0 then
@@ -309,22 +348,28 @@ function love.draw()
 
 
     for i, p in ipairs(drawable) do
-        local img = peopleimg[p.img]
-        love.graphics.setColor(0.8, 0.8, 0.8)
+        if p.isbuilding == false then
+            local img = peopleimg[p.img]
+            love.graphics.setColor(0.8, 0.8, 0.8)
 
-        if p.isalien == true then
-            if p.flash == true then
-                love.graphics.setColor(0, 0, 0)
-            else
-                love.graphics.setColor(0.8, 0.8, 0.8)
+            if p.isalien == true then
+                if p.flash == true then
+                    love.graphics.setColor(0, 0, 0)
+                else
+                    love.graphics.setColor(0.8, 0.8, 0.8)
+                end
             end
-        end
 
-        love.graphics.draw(img, p.x, p.y, 0, 2, 2)
+            love.graphics.draw(img, p.x, p.y, 0, 2, 2)
+        else
+            local img = buildings[p.img]
+            love.graphics.setColor(1,1,1)
+            love.graphics.draw(img, p.x, p.y,0, 2,2)
+        end
     end
 
     love.graphics.setColor(1, 1, 1)
-    love.graphics.rectangle("fill", 600, 600, 100, -1000)
+
 
     love.graphics.setColor(1, 1, 1)
     love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth() / 2, crosshair.img:getHeight() / 2)
