@@ -218,6 +218,8 @@ function love.load()
 
     logo = love.graphics.newImage("SnalienLogo.png")
     pressanywhereflash = 0.5
+    pressanywhereshow = 0.5
+    visible = false
 
     SpawnNormal()
     SpawnAlien()
@@ -230,9 +232,9 @@ function love.load()
     showstats = false
     gameover = false
     kills = 0
-    crankshow = false
-    currentcrank = 0
-    crank.angle = -math.pi / 2
+    crankshow = false   
+    currentcrank = 1
+    crank.angle = 0.11
 end
 
 crankstats = {
@@ -273,6 +275,17 @@ function love.update(dt)
 
     if not inmenu then
         love.mouse.setVisible(false)
+    else
+        pressanywhereflash = pressanywhereflash - dt
+        if pressanywhereflash <=0 then
+            visible = true
+            pressanywhereshow = pressanywhereshow - dt
+            if pressanywhereshow < 0 then
+                visible = false
+                pressanywhereflash = 0.5
+                pressanywhereshow = 0.5
+            end
+        end
     end
 
     if crankshow then
@@ -281,7 +294,11 @@ function love.update(dt)
         else
             for i, e in ipairs(crankstats) do
                 if currentcrank == e.cranknum and crank.angle <= e.crankreq then
-                    crank.angle = crank.angle + dt * 0.5    --0,5
+                    if currentcrank == 1 then
+                        crank.angle = crank.angle + dt * 2    --0,5
+                    else
+                        crank.angle = crank.angle + dt * 0.5    --0,5
+                    end
                 end
 
                 if currentcrank == e.cranknum and crank.angle >= e.crankreq then
@@ -471,7 +488,10 @@ function love.draw()
     if inmenu then
         love.graphics.setFont(ont)
         love.graphics.draw(logo, screenW / 2, screenH / 2, 0, 5, 5, logo:getWidth() / 2, logo:getHeight() / 2)
-        love.graphics.print("Press Anywhere To Start", screenW / 2 + 50, screenH / 2 + 50, 0)
+        
+        if visible then
+            love.graphics.printf("Press Anywhere To Start", 0, screenH / 2 + 100,screenW, "center")
+        end
         love.graphics.setFont(font)
     end
 
