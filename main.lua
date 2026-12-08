@@ -107,7 +107,7 @@ function SpawnAlien()
             ix = math.cos(angle),
             iy = math.sin(angle),
             flashcd = love.math.random(3, 6),
-            flashtime = love.math.random(100, 250) / 1000,
+            flashtime = love.math.random(500, 1000) / 1000,
             flash = false,
             isalien = true,
             img = love.math.random(1, variety),
@@ -153,6 +153,8 @@ function MakeBuilding()
     end
 end
 
+local crank = {}
+
 function love.load()
     font = love.graphics.newFont(100)
     ont = love.graphics.newFont(20)
@@ -169,6 +171,8 @@ function love.load()
     bgm:setLooping(true)
     bgm:setVolume(0.4)
     bgm:play()
+
+    alienflash = love.graphics.newImage("AlienFlash.png")
 
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
@@ -204,6 +208,16 @@ function love.load()
     buildings[1] = love.graphics.newImage("GreenHouse.png")
     buildings[2] = love.graphics.newImage("PinkHouse.png")
 
+    crank.imgcrankarrow = love.graphics.newImage("AlienCrankArrow.png")
+    crank.x = screenW/2
+    crank.y = screenH/2
+    crank.scale = 5
+    crank.ox = crank.imgcrankarrow:getWidth()/2
+    crank.oy = crank.imgcrankarrow:getHeight()/2
+    crank.imgcrankwheel = love.graphics.newImage("AlienCrank.png")
+    crank.angle = 0
+
+
     SpawnNormal()
     SpawnAlien()
     MakeBuilding()
@@ -213,8 +227,9 @@ function love.load()
     showstats = false
     gameover = false
     kills = 0
-    
-    crank = 1
+    crankshow = false
+    cranknum= 1
+    crank.angle = 0.01 --- -math.pi/2
 end
 
 function Crank()
@@ -225,8 +240,10 @@ function Crank()
         SpawnNormal()
         MakeBuilding()
         totalbuilding = totalbuilding + 1
-        crank = crank +1
+        cranknum = cranknum +1
         kills = 0
+        --crankshow = true
+        crankwait = 0.5
 end
 
 function love.update(dt)
@@ -236,6 +253,17 @@ function love.update(dt)
     my = (love.mouse.getY() - love.graphics.getHeight() / 2) / scale + screenH / 2
     crosshair.x = mx
     crosshair.y = my
+
+
+    if crankshow then
+        if crankwait >0 then
+            crankwait = crankwait-dt
+        else
+            if cranknum == 2  and crank.angle <= 0.43 then 
+                crank.angle = crank.angle + dt *0.5
+            end
+        end
+    end
 
     if kills >= 3 then
         Crank()
@@ -358,9 +386,7 @@ function love.draw()
 
             if p.isalien == true then
                 if p.flash == true then
-                    love.graphics.setColor(0, 0, 0)
-                else
-                    love.graphics.setColor(0.8, 0.8, 0.8)
+                    img = alienflash
                 end
             end
 
@@ -392,11 +418,16 @@ function love.draw()
         end
 
         love.graphics.print(aliens .. "/" .. totalalien, 0, 100, 100, 4, 4)
+        love.graphics.print(crank.angle,700,700)
 
         love.graphics.setFont(font)
         love.graphics.printf(life, screenW / 2, screenH / 2, 100, 'center')
     end
 
+    if crankshow then
+        love.graphics.draw(crank.imgcrankwheel,crank.x, crank.y, 0, crank.scale, crank.scale, crank.ox, crank.oy)
+        love.graphics.draw(crank.imgcrankarrow,crank.x, crank.y, crank.angle, crank.scale, crank.scale, crank.ox, crank.oy)
+    end
 
     love.graphics.setCanvas()
 
@@ -405,3 +436,15 @@ function love.draw()
     love.graphics.draw(canvas, love.graphics.getWidth() / 2, love.graphics.getHeight() / 2, 0, scale, scale, screenW / 2,
         screenH / 2)
 end
+
+----- 1. 0.01
+---2. 0.44
+---3. 0.76
+---4. 1.2
+---5. 1.6
+---6. 1.96
+---7. 2.35
+---8. 2.75
+---9. 3.12
+---10. -2.76
+---11. - 2.3
