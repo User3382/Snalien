@@ -118,7 +118,7 @@ function SpawnAlien()
     end
 end
 
-local totalbuilding = 6 ---- dont put too much
+local totalbuilding = 0 ---- dont put too much
 
 local buildings = {}
 
@@ -147,7 +147,7 @@ function MakeBuilding()
 
         until not overlap or attempts > 50
 
-        if not overlap or attempts > 50 then
+        if not overlap then
             table.insert(drawable, building)
         end
     end
@@ -213,6 +213,20 @@ function love.load()
     showstats = false
     gameover = false
     kills = 0
+    
+    crank = 1
+end
+
+function Crank()
+        normal = normal + 36
+        drawable = {}
+        totalalien = totalalien - 3
+        SpawnAlien()
+        SpawnNormal()
+        MakeBuilding()
+        totalbuilding = totalbuilding + 1
+        crank = crank +1
+        kills = 0
 end
 
 function love.update(dt)
@@ -224,17 +238,7 @@ function love.update(dt)
     crosshair.y = my
 
     if kills >= 3 then
-        normal = normal + 36
-        drawable = {}
-        totalalien = totalalien - 3
-        SpawnAlien()
-        SpawnNormal()
-        MakeBuilding()
-        kills = 0
-    end
-
-    if totalalien <= 24 then
-        variety = 2
+        Crank()
     end
 
     if love.keyboard.isDown("tab") then
