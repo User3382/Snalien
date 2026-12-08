@@ -216,7 +216,11 @@ function love.load()
     crank.angle = -math.pi / 2
     crank.stopbuffer = 0.25
 
+    graveimg = love.graphics.newImage("GraveStone.png")
+    goo = love.graphics.newImage("Goo.png")
+
     logo = love.graphics.newImage("SnalienLogo.png")
+
     pressanywhereflash = 0.5
     pressanywhereshow = 0.5
     visible = false
@@ -372,6 +376,19 @@ function love.update(dt)
     end)
 end
 
+local graves = {}
+
+function makegravestone(obj, img, r)
+    local grave = {
+        r = r,
+        img = img,
+        x = obj.x,
+        y = obj.y,
+        scale = 2
+    }
+    table.insert(graves, grave)
+end
+
 function love.mousepressed(x, y, button)
     if button == 1 then
         if not inmenu then
@@ -392,11 +409,13 @@ function love.mousepressed(x, y, button)
 
             if top ~= 0 then
                 if drawable[top].isalien == true then
+                    makegravestone(drawable[top], goo, love.math.random(1,100))
                     table.remove(drawable, top)
                     kills = kills + 1
                 elseif drawable[top].isbuilding == false then
                     life = life - 1
-
+                    makegravestone(drawable[top], graveimg)
+                    table.remove(drawable, top)
                     if life <= 0 then
                         gameover = true
                     end
@@ -430,6 +449,9 @@ function love.draw()
     end
 
 
+    for i, p in ipairs(graves) do
+        love.graphics.draw(p.img, p.x, p.y, p.r, p.scale, p.scale)
+    end
 
     for i, p in ipairs(drawable) do
         if p.isbuilding == false then
