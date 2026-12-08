@@ -1,4 +1,4 @@
-local screenW = 1280 --hie
+local screenW = 1280     --hie
 local screenH = 720
 
 local variety = 5
@@ -16,7 +16,6 @@ function AABBcollision(obj1, obj2)
         obj1.y + obj1.h > obj2.y and
         obj2.y + obj2.h > obj1.y
 end
-
 
 local crosshair = {}
 
@@ -118,33 +117,33 @@ function SpawnAlien()
     end
 end
 
-local totalbuilding = 0 ---- dont put too much
+local totalbuilding = 0     ---- dont put too much
 
 local buildings = {}
 
 function MakeBuilding()
-    for i = 1,  totalbuilding do 
+    for i = 1, totalbuilding do
         local attempts = 0
         local overlap = false
         local building
 
-        repeat 
+        repeat
             overlap = false
-            attempts = attempts +1
-            building = {x = love.math.random(100, screenW - 100),
-                                w = 128,
-                                h = 256,
-                                img = love.math.random(1, #buildings),
-                                y = love.math.random(256, screenH - 256), --- change this too btw
-                                isbuilding = true
-        }
+            attempts = attempts + 1
+            building = {
+                x = love.math.random(100, screenW - 100),
+                w = 128,
+                h = 256,
+                img = love.math.random(1, #buildings),
+                y = love.math.random(256, screenH - 256),                     --- change this too btw
+                isbuilding = true
+            }
 
-        for i, p in ipairs(drawable) do
-            if p.isbuilding and AABBcollision(building, p) then
-                overlap = true
+            for i, p in ipairs(drawable) do
+                if p.isbuilding and AABBcollision(building, p) then
+                    overlap = true
+                end
             end
-        end
-
         until not overlap or attempts > 50
 
         if not overlap then
@@ -159,10 +158,9 @@ function love.load()
     font = love.graphics.newFont(100)
     ont = love.graphics.newFont(20)
 
-    totalalien = 33  ----- 
-    normal = 100  ------ max 1500, least 200
+    totalalien = 36     -----
+    normal = 64         ------ max 1500, least 200
 
-    love.mouse.setVisible(false)
     love.graphics.setDefaultFilter("nearest", "nearest")
 
     canvas = love.graphics.newCanvas(screenW, screenH)
@@ -179,12 +177,12 @@ function love.load()
 
     tilesimg = love.graphics.newImage("Grass Tileset.png")
 
-    quads[1] = love.graphics.newQuad(0, 0, 16, 16, tilesimg)   -- grass
-    quads[2] = love.graphics.newQuad(32, 0, 16, 16, tilesimg)  -- top dirt
-    quads[3] = love.graphics.newQuad(16, 16, 16, 16, tilesimg) -- left dirt
-    quads[4] = love.graphics.newQuad(48, 16, 16, 16, tilesimg) -- right dirt
-    quads[5] = love.graphics.newQuad(32, 32, 16, 16, tilesimg) -- bottom dirt
-    quads[6] = love.graphics.newQuad(32, 16, 16, 16, tilesimg) -- dirt
+    quads[1] = love.graphics.newQuad(0, 0, 16, 16, tilesimg)       -- grass
+    quads[2] = love.graphics.newQuad(32, 0, 16, 16, tilesimg)      -- top dirt
+    quads[3] = love.graphics.newQuad(16, 16, 16, 16, tilesimg)     -- left dirt
+    quads[4] = love.graphics.newQuad(48, 16, 16, 16, tilesimg)     -- right dirt
+    quads[5] = love.graphics.newQuad(32, 32, 16, 16, tilesimg)     -- bottom dirt
+    quads[6] = love.graphics.newQuad(32, 16, 16, 16, tilesimg)     -- dirt
 
     for row = 1, rows, 1 do
         map[row] = {}
@@ -209,18 +207,23 @@ function love.load()
     buildings[2] = love.graphics.newImage("PinkHouse.png")
 
     crank.imgcrankarrow = love.graphics.newImage("AlienCrankArrow.png")
-    crank.x = screenW/2
-    crank.y = screenH/2
+    crank.x = screenW / 2
+    crank.y = screenH / 2
     crank.scale = 5
-    crank.ox = crank.imgcrankarrow:getWidth()/2
-    crank.oy = crank.imgcrankarrow:getHeight()/2
+    crank.ox = crank.imgcrankarrow:getWidth() / 2
+    crank.oy = crank.imgcrankarrow:getHeight() / 2
     crank.imgcrankwheel = love.graphics.newImage("AlienCrank.png")
-    crank.angle = 0
+    crank.angle = -math.pi / 2
+    crank.stopbuffer = 0.25
 
+    logo = love.graphics.newImage("SnalienLogo.png")
+    pressanywhereflash = 0.5
 
     SpawnNormal()
     SpawnAlien()
     MakeBuilding()
+
+    inmenu = true
 
     shoot = false
     life = 2
@@ -228,22 +231,36 @@ function love.load()
     gameover = false
     kills = 0
     crankshow = false
-    cranknum= 1
-    crank.angle = 0.01 --- -math.pi/2
+    currentcrank = 0
+    crank.angle = -math.pi / 2
 end
 
+crankstats = {
+    { cranknum = 1,  crankreq = 0.01 },
+    { cranknum = 2,  crankreq = 0.44 },
+    { cranknum = 3,  crankreq = 0.76 },
+    { cranknum = 4,  crankreq = 1.2 },
+    { cranknum = 5,  crankreq = 1.6 },
+    { cranknum = 6,  crankreq = 1.96 },
+    { cranknum = 7,  crankreq = 2.35 },
+    { cranknum = 8,  crankreq = 2.75 },
+    { cranknum = 9,  crankreq = 3.12 },
+    { cranknum = 10, crankreq = -2.76 },
+    { cranknum = 11, crankreq = -2.3 },
+}
+
 function Crank()
-        normal = normal + 36
-        drawable = {}
-        totalalien = totalalien - 3
-        SpawnAlien()
-        SpawnNormal()
-        MakeBuilding()
-        totalbuilding = totalbuilding + 1
-        cranknum = cranknum +1
-        kills = 0
-        --crankshow = true
-        crankwait = 0.5
+    normal = normal + 36
+    drawable = {}
+    totalalien = totalalien - 3
+    SpawnAlien()
+    SpawnNormal()
+    MakeBuilding()
+    totalbuilding = totalbuilding + 1
+    currentcrank = currentcrank + 1
+    kills = 0
+    crankshow = true
+    crankwait = 0.25
 end
 
 function love.update(dt)
@@ -254,13 +271,26 @@ function love.update(dt)
     crosshair.x = mx
     crosshair.y = my
 
+    if not inmenu then
+        love.mouse.setVisible(false)
+    end
 
     if crankshow then
-        if crankwait >0 then
-            crankwait = crankwait-dt
+        if crankwait > 0 then
+            crankwait = crankwait - dt
         else
-            if cranknum == 2  and crank.angle <= 0.43 then 
-                crank.angle = crank.angle + dt *0.5
+            for i, e in ipairs(crankstats) do
+                if currentcrank == e.cranknum and crank.angle <= e.crankreq then
+                    crank.angle = crank.angle + dt * 0.5    --0,5
+                end
+
+                if currentcrank == e.cranknum and crank.angle >= e.crankreq then
+                    crank.stopbuffer = crank.stopbuffer - dt
+                    if crank.stopbuffer <= 0 then
+                        crank.stopbuffer = 0.25
+                        crankshow = false
+                    end
+                end
             end
         end
     end
@@ -327,32 +357,37 @@ end
 
 function love.mousepressed(x, y, button)
     if button == 1 then
-        shootsfx:stop()
-        shootsfx:play()
-        shoot = true
+        if not inmenu then
+            shootsfx:stop()
+            shootsfx:play()
+            shoot = true
 
-        local top = 0
+            local top = 0
 
-        for i, e in ipairs(drawable) do
-            if e.x + e.w > mx and
-                e.y + e.h > my and
-                my > e.y and
-                mx > e.x then
-                top = i
-            end
-        end
-
-        if top ~= 0 then
-            if drawable[top].isalien == true then
-                table.remove(drawable, top)
-                kills = kills + 1
-            elseif drawable[top].isbuilding == false then
-                life = life - 1
-
-                if life <= 0 then
-                    gameover = true
+            for i, e in ipairs(drawable) do
+                if e.x + e.w > mx and
+                    e.y + e.h > my and
+                    my > e.y and
+                    mx > e.x then
+                    top = i
                 end
             end
+
+            if top ~= 0 then
+                if drawable[top].isalien == true then
+                    table.remove(drawable, top)
+                    kills = kills + 1
+                elseif drawable[top].isbuilding == false then
+                    life = life - 1
+
+                    if life <= 0 then
+                        gameover = true
+                    end
+                end
+            end
+        else
+            inmenu = false
+            Crank()
         end
     end
 end
@@ -393,8 +428,8 @@ function love.draw()
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
         else
             local img = buildings[p.img]
-            love.graphics.setColor(1,1,1)
-            love.graphics.draw(img, p.x, p.y,0, 2,2)
+            love.graphics.setColor(1, 1, 1)
+            love.graphics.draw(img, p.x, p.y, 0, 2, 2)
         end
     end
 
@@ -402,31 +437,42 @@ function love.draw()
 
 
     love.graphics.setColor(1, 1, 1)
-    love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth() / 2, crosshair.img:getHeight() / 2)
-
+    if not inmenu then
+        love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth() / 2, crosshair.img:getHeight() / 2)
+    end
 
 
     if showstats == true then
-        love.graphics.setFont(ont)
+        if not inmenu then
+            love.graphics.setFont(ont)
 
-        local aliens = 0
+            local aliens = 0
 
-        for i, p in ipairs(drawable) do
-            if p.isalien == true then
-                aliens = aliens + 1
+            for i, p in ipairs(drawable) do
+                if p.isalien == true then
+                    aliens = aliens + 1
+                end
             end
+
+            love.graphics.print(aliens .. "/" .. totalalien, 0, 100, 100, 4, 4)
+            love.graphics.print(crank.angle, 700, 700)
+
+            love.graphics.setFont(font)
+            love.graphics.printf(life, screenW / 2, screenH / 2, 100, 'center')
         end
-
-        love.graphics.print(aliens .. "/" .. totalalien, 0, 100, 100, 4, 4)
-        love.graphics.print(crank.angle,700,700)
-
-        love.graphics.setFont(font)
-        love.graphics.printf(life, screenW / 2, screenH / 2, 100, 'center')
     end
 
     if crankshow then
-        love.graphics.draw(crank.imgcrankwheel,crank.x, crank.y, 0, crank.scale, crank.scale, crank.ox, crank.oy)
-        love.graphics.draw(crank.imgcrankarrow,crank.x, crank.y, crank.angle, crank.scale, crank.scale, crank.ox, crank.oy)
+        love.graphics.draw(crank.imgcrankwheel, crank.x, crank.y, 0, crank.scale, crank.scale, crank.ox, crank.oy)
+        love.graphics.draw(crank.imgcrankarrow, crank.x, crank.y, crank.angle, crank.scale, crank.scale, crank.ox,
+            crank.oy)
+    end
+
+    if inmenu then
+        love.graphics.setFont(ont)
+        love.graphics.draw(logo, screenW / 2, screenH / 2, 0, 5, 5, logo:getWidth() / 2, logo:getHeight() / 2)
+        love.graphics.print("Press Anywhere To Start", screenW / 2 + 50, screenH / 2 + 50, 0)
+        love.graphics.setFont(font)
     end
 
     love.graphics.setCanvas()
