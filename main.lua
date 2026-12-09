@@ -83,7 +83,8 @@ function SpawnNormal()
             flipy = 0,
             isalien = false,
             img = love.math.random(1, variety),
-            isbuilding = false
+            isbuilding = false,
+            isdummy = false
         }
 
         table.insert(drawable, sheep)
@@ -110,14 +111,32 @@ function SpawnAlien()
             flash = false,
             isalien = true,
             img = love.math.random(1, variety),
-            isbuilding = false
+            isbuilding = false,
+            isdummy = false
         }
 
         table.insert(drawable, sheep)
     end
 end
 
-local totalbuilding = 0     ---- dont put too much
+
+local currentcrank = 1
+
+crankstats = {
+    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0},
+    { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0},
+    { cranknum = 3,  crankreq = 0.76 , totalalien = 27, normal = 136, totalbuilding = 1, boss = 0},
+    { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0},
+    { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 0},
+    { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 0},
+    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 4, boss = 0},
+    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 4, boss = 0},
+    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 5, boss = 0},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 330, totalbuilding = 5, boss = 0},
+    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 6, boss = 0},
+}
+
+local totalbuilding = crankstats[currentcrank].totalbuilding     ---- dont put too much
 
 local buildings = {}
 
@@ -154,12 +173,27 @@ end
 
 local crank = {}
 
+local graves = {}
+
+function restart()
+    inmenu = true
+
+    shoot = false
+    life = 2
+    showstats = false
+    gameover = false
+    kills = 0
+    crankshow = false  
+    
+    crank.angle = -1
+end
+
 function love.load()
     font = love.graphics.newFont(100)
     ont = love.graphics.newFont(20)
 
-    totalalien = 36     -----
-    normal = 64         ------ max 1500, least 200
+    totalalien = crankstats[currentcrank] .totalalien    -----
+    normal = crankstats[currentcrank].normal         ------ max 1500, least 200
 
     love.graphics.setDefaultFilter("nearest", "nearest")
 
@@ -171,6 +205,9 @@ function love.load()
     bgm:play()
 
     alienflash = love.graphics.newImage("AlienFlash.png")
+
+    restartalien = love.graphics.newImage("RestartDummy.png")
+    spawnedrestart = false
 
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
@@ -236,41 +273,30 @@ function love.load()
     showstats = false
     gameover = false
     kills = 0
-    crankshow = false   
-    currentcrank = 1
-    crank.angle = 0.11
+    crankshow = false  
+    
+    crank.angle = -1
 end
 
-crankstats = {
-    { cranknum = 1,  crankreq = 0.01 },
-    { cranknum = 2,  crankreq = 0.44 },
-    { cranknum = 3,  crankreq = 0.76 },
-    { cranknum = 4,  crankreq = 1.2 },
-    { cranknum = 5,  crankreq = 1.6 },
-    { cranknum = 6,  crankreq = 1.96 },
-    { cranknum = 7,  crankreq = 2.35 },
-    { cranknum = 8,  crankreq = 2.75 },
-    { cranknum = 9,  crankreq = 3.12 },
-    { cranknum = 10, crankreq = -2.76 },
-    { cranknum = 11, crankreq = -2.3 },
-}
 
 function Crank()
-    normal = normal + 36
+
+    totalalien = crankstats[currentcrank].totalalien
+    normal = crankstats[currentcrank].normal
+    totalbuilding = crankstats[currentcrank].totalbuilding
+    boss = crankstats[currentcrank].boss
+
     drawable = {}
-    totalalien = totalalien - 3
     SpawnAlien()
     SpawnNormal()
     MakeBuilding()
-    totalbuilding = totalbuilding + 1
-    currentcrank = currentcrank + 1
     kills = 0
     crankshow = true
     crankwait = 0.25
+    spawnedrestart = false
 end
 
 function love.update(dt)
-    if gameover then return end
 
     mx = (love.mouse.getX() - love.graphics.getWidth() / 2) / scale + screenW / 2
     my = (love.mouse.getY() - love.graphics.getHeight() / 2) / scale + screenH / 2
@@ -280,6 +306,8 @@ function love.update(dt)
     if not inmenu then
         love.mouse.setVisible(false)
     else
+        love.mouse.setVisible(true)
+        graves = {}
         pressanywhereflash = pressanywhereflash - dt
         if pressanywhereflash <=0 then
             visible = true
@@ -289,6 +317,31 @@ function love.update(dt)
                 pressanywhereflash = 0.5
                 pressanywhereshow = 0.5
             end
+        end
+    end
+
+    if gameover then
+        if not spawnedrestart then
+            local angle = love.math.random() * 2 * math.pi
+            local dummy = {img = restartalien,
+                            x = screenW/2,
+                            y = screenH/2,
+                            w = 64,
+                            h = 64,
+                            movecd = love.math.random(1,1),
+                            movespeed = 50,
+                            movetime = love.math.random(1, 3),
+                            ix = math.cos(angle),
+                            iy = math.sin(angle),
+                            ctrl = false,
+                            flipx = 0,
+                            flipy = 0,
+                            isalien = false,
+                            isbuilding = false,
+                            isdummy = true
+        }
+            table.insert(drawable, dummy)
+            spawnedrestart = true
         end
     end
 
@@ -317,6 +370,7 @@ function love.update(dt)
     end
 
     if kills >= 3 then
+        currentcrank = currentcrank + 1
         Crank()
     end
 
@@ -376,7 +430,6 @@ function love.update(dt)
     end)
 end
 
-local graves = {}
 
 function makegravestone(obj, img, r)
     local grave = {
@@ -412,6 +465,10 @@ function love.mousepressed(x, y, button)
                     makegravestone(drawable[top], goo, love.math.random(1,100))
                     table.remove(drawable, top)
                     kills = kills + 1
+                elseif drawable[top].isdummy and not drawable[top].isbuilding then
+                    gameover = false
+                    inmenu = true
+                    restart()
                 elseif drawable[top].isbuilding == false then
                     life = life - 1
                     makegravestone(drawable[top], graveimg)
@@ -429,7 +486,13 @@ function love.mousepressed(x, y, button)
 end
 
 function love.draw()
-    if gameover then return end
+    if gameover then
+        for i = #drawable, 1, -1 do
+            if not drawable[i].isdummy then
+                table.remove(drawable, i)
+            end
+        end
+    end
 
     love.graphics.setCanvas(canvas)
     love.graphics.clear()
@@ -450,11 +513,11 @@ function love.draw()
 
 
     for i, p in ipairs(graves) do
-        love.graphics.draw(p.img, p.x, p.y, p.r, p.scale, p.scale)
+            love.graphics.draw(p.img, p.x, p.y, p.r, p.scale, p.scale)
     end
 
     for i, p in ipairs(drawable) do
-        if p.isbuilding == false then
+        if p.isbuilding == false and p.isdummy == false then
             local img = peopleimg[p.img]
             love.graphics.setColor(0.8, 0.8, 0.8)
 
@@ -463,13 +526,18 @@ function love.draw()
                     img = alienflash
                 end
             end
-
+            
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
-        else
+        elseif p.isbuilding then
             local img = buildings[p.img]
             love.graphics.setColor(1, 1, 1)
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
         end
+
+        if p.isdummy and not p.isbuilding then
+            love.graphics.draw(p.img, p.x, p.y, 0, 2,2)
+        end
+
     end
 
     love.graphics.setColor(1, 1, 1)
