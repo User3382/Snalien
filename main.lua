@@ -84,7 +84,8 @@ function SpawnNormal()
             isalien = false,
             img = love.math.random(1, variety),
             isbuilding = false,
-            isdummy = false
+            isdummy = false,
+            isinfected = false
         }
 
         table.insert(drawable, sheep)
@@ -112,10 +113,41 @@ function SpawnAlien()
             isalien = true,
             img = love.math.random(1, variety),
             isbuilding = false,
-            isdummy = false
+            isdummy = false,
+            isboss = false
         }
 
         table.insert(drawable, sheep)
+    end
+
+    for i = 1, boss, 1 do 
+        local angle = love.math.random() * 2 * math.pi
+
+        local boss = {
+            x = love.math.random(100, screenW - 100),
+            y = love.math.random(100, screenH - 100),
+            w = 22,
+            h = 30,
+
+            movecd = love.math.random(1, 2),
+            movespeed = 50,
+            movetime = love.math.random(1, 5),
+            ix = math.cos(angle),
+            iy = math.sin(angle),
+            flashcd = love.math.random(3, 6),
+            flashtime = love.math.random(500, 1000) / 1000,
+            flash = false,
+            isalien = true,
+            img = restartalien,
+            isbuilding = false,
+            isdummy = false,
+            isboss = true,
+            infectw = 50,
+            infecth = 50, --------- do the range check thing later
+
+        }
+
+        table.insert(drawable, boss)
     end
 end
 
@@ -123,16 +155,16 @@ end
 local currentcrank = 1
 
 crankstats = {
-    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0},
+    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 1},
     { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0},
     { cranknum = 3,  crankreq = 0.76 , totalalien = 27, normal = 136, totalbuilding = 1, boss = 0},
     { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0},
-    { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 0},
+    { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1},
     { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 0},
     { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 4, boss = 0},
     { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 4, boss = 0},
     { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 5, boss = 0},
-    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 330, totalbuilding = 5, boss = 0},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 5, boss = 0},
     { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 6, boss = 0},
 }
 
@@ -193,7 +225,8 @@ function love.load()
     ont = love.graphics.newFont(20)
 
     totalalien = crankstats[currentcrank] .totalalien    -----
-    normal = crankstats[currentcrank].normal         ------ max 1500, least 200
+    normal = crankstats[currentcrank].normal
+    boss = crankstats[currentcrank].boss    ------ max 1500, least 200
 
     love.graphics.setDefaultFilter("nearest", "nearest")
 
@@ -521,10 +554,12 @@ function love.draw()
             local img = peopleimg[p.img]
             love.graphics.setColor(0.8, 0.8, 0.8)
 
-            if p.isalien == true then
+            if p.isalien == true and not  p.isboss then
                 if p.flash == true then
                     img = alienflash
                 end
+            elseif p.isalien and p.isboss then
+                img = p.img
             end
             
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
