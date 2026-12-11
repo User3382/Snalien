@@ -161,7 +161,7 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 1
+local currentcrank = 5
 
 crankstats = {
     { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0},
@@ -593,28 +593,29 @@ function love.mousepressed(x, y, button)
 
                 if drawable[top].isalien == true and not drawable[top].isboss then
                     makegravestone(drawable[top], goo, love.math.random(1,100))
-                    table.remove(drawable, top)
                     kills = kills + 1
                     
                     local audio = Adeathsfx[drawable[top].deathsfx]
+                    audio:setVolume(1.5)
                     audio:play()
+                    table.remove(drawable, top)
 
                 elseif drawable[top].isboss  then
                     if drawable[top].infectnum <= 0 then
-                        table.remove(drawable, top)
                         bosskills = bosskills +1
 
                         local audio = Adeathsfx[drawable[top].deathsfx]
+                        audio:setVolume(1.5)
                         audio:play()
-
+                        table.remove(drawable, top)
                     end
                 elseif drawable[top] .isinfected then
                     drawable[top].boss.infectcd = drawable[top].boss.infectcd + 0.4
                     drawable[top].boss.infectnum = drawable[top].boss.infectnum - 1
-                    table.remove(drawable, top)
-
                     local audio = Adeathsfx[drawable[top].deathsfx]
+                    audio:setVolume(1.5)
                     audio:play()
+                    table.remove(drawable, top)
                     
                 elseif drawable[top].isdummy and not drawable[top].isbuilding then
                     gameover = false
@@ -623,6 +624,7 @@ function love.mousepressed(x, y, button)
                 elseif drawable[top].isbuilding == false then
 
                     local audio = Hdeathsfx[drawable[top].deathsfx]
+                    audio:setVolume(1.5)
                     audio:play()
 
                     life = life - 1
@@ -654,6 +656,8 @@ function love.draw()
 
     love.graphics.setBackgroundColor(0.1, 0.1, 0.1)
 
+    love.graphics.setLineWidth(3)
+
     love.graphics.setColor(0.8, 0.8, 0.8)
 
     for row = 1, rows do
@@ -684,6 +688,9 @@ function love.draw()
                 img = p.img
             elseif p.isinfected then
                 img = minionimg
+                love.graphics.setColor(0,1,0)
+                love.graphics.line(p.x + p.w/2,p.y + p.h/2, p.boss.x + p.boss.w/2, p.boss.y +p.boss.h/2)
+                love.graphics.setColor(1,1,1)
             end
             
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
@@ -698,6 +705,7 @@ function love.draw()
         end
 
     end
+
 
     love.graphics.setColor(1, 1, 1)
 
