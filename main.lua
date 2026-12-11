@@ -142,8 +142,6 @@ function SpawnAlien()
             isbuilding = false,
             isdummy = false,
             isboss = true,
-            infectw = 50,
-            infecth = 50, --------- do the range check thing later
             infectcd = 0.001,
             infectnum = 0
 
@@ -154,20 +152,20 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 1
+local currentcrank = 5
 
 crankstats = {
-    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 1},
+    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0},
     { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0},
     { cranknum = 3,  crankreq = 0.76 , totalalien = 27, normal = 136, totalbuilding = 1, boss = 0},
     { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0},
     { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1},
-    { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 0},
-    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 4, boss = 0},
-    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 4, boss = 0},
-    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 5, boss = 0},
-    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 5, boss = 0},
-    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 6, boss = 0},
+    { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 1},
+    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 4, boss = 1},
+    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 4, boss = 1},
+    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 5, boss = 1},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 5, boss = 1},
+    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 6, boss = 1},
 }
 
 local totalbuilding = crankstats[currentcrank].totalbuilding     ---- dont put too much
@@ -217,7 +215,9 @@ function restart()
     showstats = false
     gameover = false
     kills = 0
-    crankshow = false  
+    crankshow = false
+    currentcrank = 1
+    bosskills = 0 
     
     crank.angle = -1
 end
@@ -245,6 +245,7 @@ function love.load()
     spawnedrestart = false
 
     minibossimg = love.graphics.newImage("MiniBoss.png")
+    minionimg = love.graphics.newImage("Minionflash.png")
 
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
@@ -310,6 +311,7 @@ function love.load()
     showstats = false
     gameover = false
     kills = 0
+    bosskills = 0
     crankshow = false  
     
     crank.angle = -1
@@ -331,6 +333,7 @@ function Crank()
     crankshow = true
     crankwait = 0.25
     spawnedrestart = false
+    bosskills = 0
 end
 
 function love.update(dt)
@@ -406,7 +409,7 @@ function love.update(dt)
         end
     end
 
-    if kills >= 3 + boss then
+    if kills >= 3  and bosskills >= boss then
         currentcrank = currentcrank + 1
         Crank()
     end
@@ -444,7 +447,6 @@ function love.update(dt)
                         local dx = love.math.random(10, screenW - 10)
                         local dy = love.math.random(10, screenH - 10)
 
-                        local Cangle = math.atan2(dx, dy)
                         e.x = dx
                         e.y = dy     -- bugged? yes i know but its kinda better LOL
                     else
@@ -465,24 +467,50 @@ function love.update(dt)
     for i, p in ipairs(drawable) do
 
         if p.isboss and not p.isbuilding  then
+            if p.infectnum <= 3 then
                 p.infectcd = p.infectcd - dt
                 if p.infectcd <=0 then
                     for a, e in ipairs(drawable) do
-                        if p.infectnum <= 5 then
-                            if p.x + p.w + 150 > e.x and
-                                e.x + e.w > p.x - 150 and
-                                p.y + p.h + 150> e.y and
-                                e.y + e.h > p.y - 150 and 
+                        if p.infectnum <= 3 then
+                            if p.x + p.w + 50 > e.x and
+                                e.x + e.w > p.x - 50 and
+                                p.y + p.h + 50> e.y and ------ range is 50x50
+                                e.y + e.h > p.y - 50 and 
                                 not e.isalien and not e.isbuilding and not e.isinfected then
-                                
+                                    
                                 e.isinfected = true
                                 e.boss = p
                                 p.infectnum = p.infectnum +1 
-                                p.infectcd = 1.3 -----------------------------------------
+                                p.infectcd = 5 -----------------------------------------
+                                break
                             end
                         end
                     end
                 end
+            else
+                p.infectcd = 3
+            end
+        end
+    end
+
+    for i, e in ipairs(drawable) do
+        if not e.isbuilding then
+            if not e.isalien and e.isinfected then
+                if not (e.boss.x + e.boss.w + 150 > e.x and
+                            e.x + e.w > e.boss.x - 150 and
+                            e.boss.y + e.boss.h + 150> e.y and
+                            e.y + e.h > e.boss.y - 150) then 
+                            
+                            local ex = e.boss.x - e.x
+                            local ey = e.boss.y - e.y
+                        
+                            local angle = math.atan2(ey, ex)
+                            e.movecd = 0.001
+                            e.ix = math.cos(angle)
+                            e.iy = math.sin(angle)                  
+
+                            end
+            end
         end
     end
 
@@ -529,7 +557,7 @@ function love.mousepressed(x, y, button)
                 elseif drawable[top].isboss  then
                     if drawable[top].infectnum <= 0 then
                         table.remove(drawable, top)
-                        kills = kills+1
+                        bosskills = bosskills +1
                     end
                 elseif drawable[top] .isinfected then
                     drawable[top].boss.infectnum = drawable[top].boss.infectnum - 1
@@ -598,7 +626,7 @@ function love.draw()
             elseif p.isalien and p.isboss then
                 img = p.img
             elseif p.isinfected then
-                img = alienflash
+                img = minionimg
             end
             
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
