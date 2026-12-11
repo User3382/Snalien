@@ -31,6 +31,9 @@ local my = love.mouse.getY()
 
 local scale = 1
 
+local Hdeathsfx = {}
+local Adeathsfx = {}
+
 
 function makepatch(top, left, h, w)
     local bottom = top + h - 1
@@ -85,7 +88,9 @@ function SpawnNormal()
             img = love.math.random(1, variety),
             isbuilding = false,
             isdummy = false,
-            isinfected = false
+            isinfected = false,
+
+            deathsfx = love.math.random(1, #Hdeathsfx)
         }
 
         table.insert(drawable, sheep)
@@ -114,7 +119,9 @@ function SpawnAlien()
             img = love.math.random(1, variety),
             isbuilding = false,
             isdummy = false,
-            isboss = false
+            isboss = false,
+
+            deathsfx = love.math.random(1, #Adeathsfx)
         }
 
         table.insert(drawable, sheep)
@@ -143,7 +150,9 @@ function SpawnAlien()
             isdummy = false,
             isboss = true,
             infectcd = 0.001,
-            infectnum = 0
+            infectnum = 0,
+            
+            deathsfx = love.math.random(1, #Adeathsfx)
 
         }
 
@@ -152,7 +161,7 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 5
+local currentcrank = 1
 
 crankstats = {
     { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0},
@@ -223,8 +232,6 @@ function restart()
     crank.angle = -1
 end
 
-local Hdeathsfx = {}
-local Adeathsfx = {}
 
 function love.load()
     font = love.graphics.newFont(100)
@@ -289,16 +296,16 @@ function love.load()
     buildings[3] = love.graphics.newImage("SmallBluehouse.png")
     buildings[4] = love.graphics.newImage("SmallRedHouse.png")
 
-    Hdeathsfx[1] = love.audio.newSource("Asughh-H.ogg", "static")
-    Hdeathsfx[2] = love.audio.newSource("BroYouShotTheWrongPerson-H.ogg", "static")
-    Hdeathsfx[3] = love.audio.newSource("EnriqueYouNincompoop-H.ogg", "static")
-    Hdeathsfx[4] = love.audio.newSource("OhHellNahEnrique-H.ogg", "static")
+    Hdeathsfx[1] = love.audio.newSource("Asughh-H.wav", "static")
+    Hdeathsfx[2] = love.audio.newSource("BroYouShotTheWrongPerson-H.wav", "static")
+    Hdeathsfx[3] = love.audio.newSource("EnriqueYouNincompoop-H.wav", "static")
+    Hdeathsfx[4] = love.audio.newSource("OhHellNahEnrique-H.wav", "static")
 
-    Adeathsfx[1] = love.audio.newSource("Beep-A.ogg", "static")
-    Adeathsfx[2] = love.audio.newSource("BeepBeepBoop-A.ogg", "static")
-    Adeathsfx[3] = love.audio.newSource("Dametocacita-A.ogg", "static")
-    Adeathsfx[4] = love.audio.newSource("ImAnAlienBro.ogg", "static")
-    Adeathsfx[5] = love.audio.newSource("Whydidyoukillme-A.ogg", "static")
+    Adeathsfx[1] = love.audio.newSource("Beep-A.wav", "static")
+    Adeathsfx[2] = love.audio.newSource("BeepBeepBoop-A.wav", "static")
+    Adeathsfx[3] = love.audio.newSource("Dametocacita-A.wav", "static")
+    Adeathsfx[4] = love.audio.newSource("ImAnAlienBro.wav", "static")
+    Adeathsfx[5] = love.audio.newSource("Whydidyoukillme-A.wav", "static")
     
 
     crank.imgcrankarrow = love.graphics.newImage("AlienCrankArrow.png")
@@ -583,25 +590,41 @@ function love.mousepressed(x, y, button)
             end
 
             if top ~= 0 then
+
                 if drawable[top].isalien == true and not drawable[top].isboss then
                     makegravestone(drawable[top], goo, love.math.random(1,100))
                     table.remove(drawable, top)
                     kills = kills + 1
+                    
+                    local audio = Adeathsfx[drawable[top].deathsfx]
+                    audio:play()
+
                 elseif drawable[top].isboss  then
                     if drawable[top].infectnum <= 0 then
                         table.remove(drawable, top)
                         bosskills = bosskills +1
+
+                        local audio = Adeathsfx[drawable[top].deathsfx]
+                        audio:play()
+
                     end
                 elseif drawable[top] .isinfected then
                     drawable[top].boss.infectcd = drawable[top].boss.infectcd + 0.4
                     drawable[top].boss.infectnum = drawable[top].boss.infectnum - 1
                     table.remove(drawable, top)
+
+                    local audio = Adeathsfx[drawable[top].deathsfx]
+                    audio:play()
                     
                 elseif drawable[top].isdummy and not drawable[top].isbuilding then
                     gameover = false
                     inmenu = true
                     restart()
                 elseif drawable[top].isbuilding == false then
+
+                    local audio = Hdeathsfx[drawable[top].deathsfx]
+                    audio:play()
+
                     life = life - 1
                     makegravestone(drawable[top], graveimg)
                     table.remove(drawable, top)
