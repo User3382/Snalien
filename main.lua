@@ -161,11 +161,11 @@ crankstats = {
     { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0},
     { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1},
     { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 1},
-    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 4, boss = 1},
-    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 4, boss = 1},
-    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 5, boss = 1},
-    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 5, boss = 1},
-    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 6, boss = 1},
+    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 3, boss = 1},
+    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 3, boss = 1},
+    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 4, boss = 1},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 4, boss = 1},
+    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 5, boss = 1},
 }
 
 local totalbuilding = crankstats[currentcrank].totalbuilding     ---- dont put too much
@@ -218,6 +218,7 @@ function restart()
     crankshow = false
     currentcrank = 1
     bosskills = 0 
+    time = 0
     
     crank.angle = -1
 end
@@ -250,6 +251,8 @@ function love.load()
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
 
+    heart = love.graphics.newImage("Heart.png")
+
     tilesimg = love.graphics.newImage("Grass Tileset.png")
 
     quads[1] = love.graphics.newQuad(0, 0, 16, 16, tilesimg)       -- grass
@@ -280,6 +283,8 @@ function love.load()
 
     buildings[1] = love.graphics.newImage("GreenHouse.png")
     buildings[2] = love.graphics.newImage("PinkHouse.png")
+    buildings[3] = love.graphics.newImage("SmallBluehouse.png")
+    buildings[4] = love.graphics.newImage("SmallRedHouse.png")
 
     crank.imgcrankarrow = love.graphics.newImage("AlienCrankArrow.png")
     crank.x = screenW / 2
@@ -334,6 +339,8 @@ function Crank()
     crankwait = 0.25
     spawnedrestart = false
     bosskills = 0
+
+    time = 0
 end
 
 function love.update(dt)
@@ -342,6 +349,12 @@ function love.update(dt)
     my = (love.mouse.getY() - love.graphics.getHeight() / 2) / scale + screenH / 2
     crosshair.x = mx
     crosshair.y = my
+
+    if inmenu then
+         time = 0
+    else
+        time = time + dt
+    end
 
     if not inmenu then
         love.mouse.setVisible(false)
@@ -412,12 +425,6 @@ function love.update(dt)
     if kills >= 3  and bosskills >= boss then
         currentcrank = currentcrank + 1
         Crank()
-    end
-
-    if love.keyboard.isDown("tab") then
-        showstats = true
-    else
-        showstats = false
     end
 
     for i, e in ipairs(drawable) do
@@ -529,6 +536,17 @@ function makegravestone(obj, img, r)
         scale = 2
     }
     table.insert(graves, grave)
+end
+
+function love.keypressed(key)
+    if key == "tab" then
+        if showstats then
+            showstats = false
+        else
+            showstats = true
+        end
+    end
+    
 end
 
 function love.mousepressed(x, y, button)
@@ -663,11 +681,25 @@ function love.draw()
                 end
             end
 
-            love.graphics.print(aliens .. "/" .. totalalien, 0, 100, 100, 4, 4)
-            love.graphics.print(crank.angle, 700, 700)
+            love.graphics.setColor(1,1,1,0.7)
+            love.graphics.print(kills .. "/" .. 3, 100, 7, 0, 2, 2)
+            love.graphics.draw(alienflash, 170,10,0,2,2 )
+
+            if boss > 0 then
+                love.graphics.print(bosskills .. "/" ..  boss, 220, 7,0, 2,2)
+                love.graphics.draw(minibossimg, 290, 7, 0, 2,2 )
+            end
+
+            love.graphics.print(life, 1175, 7, 0, 2,2)
+            love.graphics.draw(heart, 1200, 7,0, 4,4 )
+            
+            local min = math.floor(time/60)
+            local sec = math.floor(time%60 + 0.5)
+
+            love.graphics.printf(min .. ":" .. sec , 0, 7, screenW/2.5, "center", 0, 2.5,2.5)
 
             love.graphics.setFont(font)
-            love.graphics.printf(life, screenW / 2, screenH / 2, 100, 'center')
+            love.graphics.setColor(1,1,1)
         end
     end
 
