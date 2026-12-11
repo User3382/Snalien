@@ -223,6 +223,9 @@ function restart()
     crank.angle = -1
 end
 
+local Hdeathsfx = {}
+local Adeathsfx = {}
+
 function love.load()
     font = love.graphics.newFont(100)
     ont = love.graphics.newFont(20)
@@ -285,6 +288,18 @@ function love.load()
     buildings[2] = love.graphics.newImage("PinkHouse.png")
     buildings[3] = love.graphics.newImage("SmallBluehouse.png")
     buildings[4] = love.graphics.newImage("SmallRedHouse.png")
+
+    Hdeathsfx[1] = love.audio.newSource("Asughh-H.ogg", "static")
+    Hdeathsfx[2] = love.audio.newSource("BroYouShotTheWrongPerson-H.ogg", "static")
+    Hdeathsfx[3] = love.audio.newSource("EnriqueYouNincompoop-H.ogg", "static")
+    Hdeathsfx[4] = love.audio.newSource("OhHellNahEnrique-H.ogg", "static")
+
+    Adeathsfx[1] = love.audio.newSource("Beep-A.ogg", "static")
+    Adeathsfx[2] = love.audio.newSource("BeepBeepBoop-A.ogg", "static")
+    Adeathsfx[3] = love.audio.newSource("Dametocacita-A.ogg", "static")
+    Adeathsfx[4] = love.audio.newSource("ImAnAlienBro.ogg", "static")
+    Adeathsfx[5] = love.audio.newSource("Whydidyoukillme-A.ogg", "static")
+    
 
     crank.imgcrankarrow = love.graphics.newImage("AlienCrankArrow.png")
     crank.x = screenW / 2
@@ -578,6 +593,7 @@ function love.mousepressed(x, y, button)
                         bosskills = bosskills +1
                     end
                 elseif drawable[top] .isinfected then
+                    drawable[top].boss.infectcd = drawable[top].boss.infectcd + 0.4
                     drawable[top].boss.infectnum = drawable[top].boss.infectnum - 1
                     table.remove(drawable, top)
                     
