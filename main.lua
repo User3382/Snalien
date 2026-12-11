@@ -126,8 +126,8 @@ function SpawnAlien()
         local boss = {
             x = love.math.random(100, screenW - 100),
             y = love.math.random(100, screenH - 100),
-            w = 22,
-            h = 30,
+            w = 30,
+            h = 40,
 
             movecd = love.math.random(1, 2),
             movespeed = 50,
@@ -138,12 +138,14 @@ function SpawnAlien()
             flashtime = love.math.random(500, 1000) / 1000,
             flash = false,
             isalien = true,
-            img = restartalien,
+            img = minibossimg,
             isbuilding = false,
             isdummy = false,
             isboss = true,
             infectw = 50,
             infecth = 50, --------- do the range check thing later
+            infectcd = 0.001,
+            infectnum = 0
 
         }
 
@@ -241,6 +243,8 @@ function love.load()
 
     restartalien = love.graphics.newImage("RestartDummy.png")
     spawnedrestart = false
+
+    minibossimg = love.graphics.newImage("MiniBoss.png")
 
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
@@ -402,7 +406,7 @@ function love.update(dt)
         end
     end
 
-    if kills >= 3 then
+    if kills >= 3 + boss then
         currentcrank = currentcrank + 1
         Crank()
     end
@@ -458,6 +462,30 @@ function love.update(dt)
         end
     end
 
+    for i, p in ipairs(drawable) do
+
+        if p.isboss and not p.isbuilding  then
+                p.infectcd = p.infectcd - dt
+                if p.infectcd <=0 then
+                    for a, e in ipairs(drawable) do
+                        if p.infectnum <= 5 then
+                            if p.x + p.w + 150 > e.x and
+                                e.x + e.w > p.x - 150 and
+                                p.y + p.h + 150> e.y and
+                                e.y + e.h > p.y - 150 and 
+                                not e.isalien and not e.isbuilding and not e.isinfected then
+                                
+                                e.isinfected = true
+                                e.boss = p
+                                p.infectnum = p.infectnum +1 
+                                p.infectcd = 1.3 -----------------------------------------
+                            end
+                        end
+                    end
+                end
+        end
+    end
+
     table.sort(drawable, function(a, b)
         return (a.y + a.h) < (b.y + b.h)
     end)
@@ -494,10 +522,19 @@ function love.mousepressed(x, y, button)
             end
 
             if top ~= 0 then
-                if drawable[top].isalien == true then
+                if drawable[top].isalien == true and not drawable[top].isboss then
                     makegravestone(drawable[top], goo, love.math.random(1,100))
                     table.remove(drawable, top)
                     kills = kills + 1
+                elseif drawable[top].isboss  then
+                    if drawable[top].infectnum <= 0 then
+                        table.remove(drawable, top)
+                        kills = kills+1
+                    end
+                elseif drawable[top] .isinfected then
+                    drawable[top].boss.infectnum = drawable[top].boss.infectnum - 1
+                    table.remove(drawable, top)
+                    
                 elseif drawable[top].isdummy and not drawable[top].isbuilding then
                     gameover = false
                     inmenu = true
@@ -560,6 +597,8 @@ function love.draw()
                 end
             elseif p.isalien and p.isboss then
                 img = p.img
+            elseif p.isinfected then
+                img = alienflash
             end
             
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
@@ -619,6 +658,8 @@ function love.draw()
         end
         love.graphics.setFont(font)
     end
+
+
 
     love.graphics.setCanvas()
 
