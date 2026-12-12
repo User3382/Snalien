@@ -234,7 +234,7 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 11-----------------------------------
+local currentcrank = 1-----------------------------------
 crankstats = {
     { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0, UFO = 0},
     { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0, UFO = 0},
