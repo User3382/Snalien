@@ -120,6 +120,7 @@ function SpawnAlien()
             isbuilding = false,
             isdummy = false,
             isboss = false,
+            isUFO = false,
 
             deathsfx = love.math.random(1, #Adeathsfx)
         }
@@ -151,6 +152,8 @@ function SpawnAlien()
             isboss = true,
             infectcd = 0.001,
             infectnum = 0,
+            firstfive = true,
+            isUFO = false,
             
             deathsfx = love.math.random(1, #Adeathsfx)
 
@@ -158,23 +161,92 @@ function SpawnAlien()
 
         table.insert(drawable, boss)
     end
+
+    for i = 1, UFOnum , 1 do 
+
+        local Engineers = 3
+
+        local UFO = {
+
+            x = love.math.random(100, screenW - 100),
+            y = love.math.random(100, screenH - 100),
+            w = 128,
+            h = 72,
+
+            movecd = love.math.random(25,50)/100,
+            movespeed = 450,
+            movetime = love.math.random(8, 15),
+            ix = math.cos(love.math.random() * 2 * math.pi),
+            iy = math.sin(love.math.random() * 2 * math.pi),
+            flashcd = love.math.random(3, 6),
+            flashtime = love.math.random(500, 1000) / 1000,
+            flash = false,
+            isalien = true,
+            img = UFOimg,
+            isbuilding = false,
+            isdummy = false,
+            isboss = false,
+            isUFO = true,
+            engineers = 0,
+            maxengineer = 3,
+            showline = false,
+            showlinecd = 1.5,
+            showlinetime = 0.2,
+            showbeam = false,
+            showbeamcd = 5,
+            
+            deathsfx = love.math.random(1, #Adeathsfx)
+        }
+
+        for i = 1, Engineers do
+            local angle = love.math.random() * 2 * math.pi
+
+            local engineers = {
+            x = love.math.random(100, screenW - 100),
+            y = love.math.random(100, screenH - 100),
+            w = 22,
+            h = 30,
+            
+            movecd = love.math.random(25,50)/100,
+            movespeed = 250,
+            movetime = love.math.random(8, 15),
+            ix = math.cos(angle),
+            iy = math.sin(angle),
+            flashcd = love.math.random(3, 6),
+            flashtime = love.math.random(500, 1000) / 1000,
+            flash = false,
+            isalien = true,
+            img = engineerimg,
+            isbuilding = false,
+            isdummy = false,
+            isboss = false,
+            isUFO = false,
+            isengineer = true,
+            ufo = UFO,
+
+            deathsfx = love.math.random(1, #Adeathsfx)
+            }
+            table.insert(drawable, engineers)
+            UFO.engineers = UFO.engineers +1
+        end
+        table.insert(drawable, UFO)
+    end
 end
 
 
-local currentcrank = 5
-
+local currentcrank = 11-----------------------------------
 crankstats = {
-    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0},
-    { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0},
-    { cranknum = 3,  crankreq = 0.76 , totalalien = 27, normal = 136, totalbuilding = 1, boss = 0},
-    { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0},
-    { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1},
-    { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 1},
-    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 3, boss = 1},
-    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 3, boss = 1},
-    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 4, boss = 1},
-    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 4, boss = 1},
-    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 5, boss = 1},
+    { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0, UFO = 0},
+    { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0, UFO = 0},
+    { cranknum = 3,  crankreq = 0.76 , totalalien = 27, normal = 136, totalbuilding = 1, boss = 0, UFO = 0},
+    { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0, UFO = 0},
+    { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1, UFO = 0},
+    { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 2, UFO = 0},
+    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 3, boss = 2, UFO = 1},
+    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 3, boss = 3, UFO = 1},
+    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 4, boss = 3, UFO = 2},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 4, boss = 4, UFO = 2},
+    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 5, boss = 5, UFO = 3},
 }
 
 local totalbuilding = crankstats[currentcrank].totalbuilding     ---- dont put too much
@@ -226,6 +298,8 @@ function restart()
     kills = 0
     crankshow = false
     currentcrank = 1
+    ufokills = 0
+
     bosskills = 0 
     time = 0
     
@@ -240,6 +314,7 @@ function love.load()
     totalalien = crankstats[currentcrank] .totalalien    -----
     normal = crankstats[currentcrank].normal
     boss = crankstats[currentcrank].boss    ------ max 1500, least 200
+    UFOnum = crankstats[currentcrank].UFO
 
     love.graphics.setDefaultFilter("nearest", "nearest")
 
@@ -260,6 +335,9 @@ function love.load()
 
     shootsfx = love.audio.newSource("SnipeShootSFX.wav", "static")
     crosshair.img = love.graphics.newImage("SimpleCrossHair.png")
+    
+    UFOimg = love.graphics.newImage("UFO.png")
+    engineerimg = love.graphics.newImage("Enginner.png")
 
     heart = love.graphics.newImage("Heart.png")
 
@@ -337,8 +415,11 @@ function love.load()
     life = 2
     showstats = false
     gameover = false
+
     kills = 0
     bosskills = 0
+    ufokills = 0
+
     crankshow = false  
     
     crank.angle = -1
@@ -351,6 +432,7 @@ function Crank()
     normal = crankstats[currentcrank].normal
     totalbuilding = crankstats[currentcrank].totalbuilding
     boss = crankstats[currentcrank].boss
+    UFOnum = crankstats[currentcrank].UFO
 
     drawable = {}
     SpawnAlien()
@@ -361,6 +443,7 @@ function Crank()
     crankwait = 0.25
     spawnedrestart = false
     bosskills = 0
+    ufokills = 0
 
     time = 0
 end
@@ -444,7 +527,7 @@ function love.update(dt)
         end
     end
 
-    if kills >= 3  and bosskills >= boss then
+    if kills >= 3  and bosskills >= boss and ufokills >= UFOnum then
         currentcrank = currentcrank + 1
         Crank()
     end
@@ -510,6 +593,7 @@ function love.update(dt)
                                 e.isinfected = true
                                 e.boss = p
                                 p.infectnum = p.infectnum +1 
+                                
                                 p.infectcd = 5 -----------------------------------------
                                 break
                             end
@@ -543,8 +627,32 @@ function love.update(dt)
         end
     end
 
+    for i, p in ipairs(drawable) do
+            if not p.isbuilding then
+                if p.isengineer then
+                    p.ufo.showlinecd = p.ufo.showlinecd - dt
+                    if p.ufo.showlinecd <=0 then
+                        p.ufo.showlinetime = p.ufo.showlinetime - dt
+                        if p.ufo.showlinetime>0 then
+                            p.ufo.showline = true
+                        else
+                            p.ufo.showline = false
+                            p.ufo.showlinecd = 1.5
+                            p.ufo.showlinetime = 0.5
+                        end
+                    end
+                end
+            end
+    end
+
     table.sort(drawable, function(a, b)
-        return (a.y + a.h) < (b.y + b.h)
+        if a.isUFO then
+            return false
+        elseif  b.isUFO then
+            return true
+        else
+            return (a.y + a.h) < (b.y + b.h)
+        end
     end)
 end
 
@@ -591,7 +699,7 @@ function love.mousepressed(x, y, button)
 
             if top ~= 0 then
 
-                if drawable[top].isalien == true and not drawable[top].isboss then
+                if drawable[top].isalien == true and not drawable[top].isboss and not drawable[top].isUFO and not drawable[top].isengineer then
                     makegravestone(drawable[top], goo, love.math.random(1,100))
                     kills = kills + 1
                     
@@ -600,7 +708,7 @@ function love.mousepressed(x, y, button)
                     audio:play()
                     table.remove(drawable, top)
 
-                elseif drawable[top].isboss  then
+                elseif drawable[top].isboss and not drawable[top].isUFO then
                     if drawable[top].infectnum <= 0 then
                         bosskills = bosskills +1
 
@@ -612,6 +720,22 @@ function love.mousepressed(x, y, button)
                 elseif drawable[top] .isinfected then
                     drawable[top].boss.infectcd = drawable[top].boss.infectcd + 0.4
                     drawable[top].boss.infectnum = drawable[top].boss.infectnum - 1
+                    local audio = Adeathsfx[drawable[top].deathsfx]
+                    audio:setVolume(1.5)
+                    audio:play()
+                    table.remove(drawable, top)
+                elseif drawable[top].isUFO then
+                    if drawable[top].engineers <=0 then
+                        local audio = Adeathsfx[drawable[top].deathsfx]
+                        audio:setVolume(1.5)
+                        audio:play()
+                        ufokills = ufokills + 1
+                        table.remove(drawable, top)
+                    end
+
+                elseif drawable[top].isengineer then
+
+                    drawable[top].ufo.engineers = drawable[top].ufo.engineers - 1
                     local audio = Adeathsfx[drawable[top].deathsfx]
                     audio:setVolume(1.5)
                     audio:play()
@@ -680,7 +804,7 @@ function love.draw()
             local img = peopleimg[p.img]
             love.graphics.setColor(0.8, 0.8, 0.8)
 
-            if p.isalien == true and not  p.isboss then
+            if p.isalien == true and not  p.isboss and not p.isUFO and not p.isengineer then
                 if p.flash == true then
                     img = alienflash
                 end
@@ -691,6 +815,15 @@ function love.draw()
                 love.graphics.setColor(0,1,0)
                 love.graphics.line(p.x + p.w/2,p.y + p.h/2, p.boss.x + p.boss.w/2, p.boss.y +p.boss.h/2)
                 love.graphics.setColor(1,1,1)
+            elseif p.isUFO then
+                img = p.img
+            elseif p.isengineer  then
+                img = p.img
+                if p.ufo.showline then
+                    love.graphics.setColor(1,1,1,0.3)
+                    love.graphics.line(p.x + p.w/2, p.y + p.h/2, p.ufo.x + p.ufo.w/2, p.ufo.y + p.ufo.h /2)
+                    love.graphics.setColor(1,1,1,1)
+                end
             end
             
             love.graphics.draw(img, p.x, p.y, 0, 2, 2)
@@ -703,7 +836,6 @@ function love.draw()
         if p.isdummy and not p.isbuilding then
             love.graphics.draw(p.img, p.x, p.y, 0, 2,2)
         end
-
     end
 
 
@@ -737,13 +869,18 @@ function love.draw()
                 love.graphics.draw(minibossimg, 290, 7, 0, 2,2 )
             end
 
+            if UFOnum >0 then
+                love.graphics.print(ufokills .. "/" .. UFOnum, 340, 7, 0, 2,2)
+                love.graphics.draw(UFOimg, 420, 10, 0, 1,1)
+            end
+
             love.graphics.print(life, 1175, 7, 0, 2,2)
             love.graphics.draw(heart, 1200, 7,0, 4,4 )
             
             local min = math.floor(time/60)
             local sec = math.floor(time%60 + 0.5)
 
-            love.graphics.printf(min .. ":" .. sec , 0, 7, screenW/2.5, "center", 0, 2.5,2.5)
+            love.graphics.printf(min .. ":" .. sec , 0 + 30, 7, screenW/2.5, "center", 0, 2.5,2.5)
 
             love.graphics.setFont(font)
             love.graphics.setColor(1,1,1)
