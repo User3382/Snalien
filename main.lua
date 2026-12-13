@@ -234,7 +234,7 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 1      -----------------------------------
+local currentcrank = 1    -----------------------------------
 crankstats = {
     { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0, UFO = 0},
     { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0, UFO = 0},
@@ -242,11 +242,11 @@ crankstats = {
     { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0, UFO = 0},
     { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1, UFO = 0},
     { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 2, UFO = 0},
-    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 3, boss = 1, UFO = 1},
-    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 3, boss = 1, UFO = 2},
-    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 4, boss = 3, UFO = 3},
-    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 4, boss = 4, UFO = 3},
-    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 5, boss = 5, UFO = 4},
+    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 240, totalbuilding = 3, boss = 1, UFO = 1},
+    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 270, totalbuilding = 3, boss = 1, UFO = 2},
+    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 280, totalbuilding = 4, boss = 3, UFO = 3},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 270, totalbuilding = 4, boss = 4, UFO = 3},
+    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 290, totalbuilding = 5, boss = 5, UFO = 4},
     {cranknum = 12, crankreq = 0, totalalien = 0, normal = 500, totalbuilding = 9, boss = 0, UFO = 0}
 }
 
@@ -460,7 +460,12 @@ function Crank()
     spawnedrestart = false
     bosskills = 0
     ufokills = 0
-
+    if currentcrank == 11 then
+        life = 3
+    else
+        life = 2
+    end
+    
     won = false
 end
 
@@ -890,8 +895,8 @@ function love.draw()
     end
 
 
-    if showstats == true then
-        if not inmenu then
+
+        if not inmenu and not won   then
             love.graphics.setFont(ont)
 
             local aliens = 0
@@ -901,7 +906,7 @@ function love.draw()
                     aliens = aliens + 1
                 end
             end
-
+        
             love.graphics.setColor(1,1,1,0.7)
             love.graphics.print(kills .. "/" .. 3, 100, 7, 0, 2, 2)
             love.graphics.draw(alienflash, 170,10,0,2,2 )
@@ -924,10 +929,12 @@ function love.draw()
 
             love.graphics.printf(min .. ":" .. sec , 0 + 30, 7, screenW/2.5, "center", 0, 2.5,2.5)
 
+            love.graphics.print("Level : " .. currentcrank, 100, 50, 0, 2,2)
+
             love.graphics.setFont(font)
             love.graphics.setColor(1,1,1)
         end
-    end
+    
 
     if crankshow then
         love.graphics.draw(crank.imgcrankwheel, crank.x, crank.y, 0, crank.scale, crank.scale, crank.ox, crank.oy)
@@ -942,7 +949,7 @@ function love.draw()
         end
         
         if visible and inmenu then
-            love.graphics.printf("Press Anywhere To Start", 0, screenH / 2 + 100,screenW, "center")
+            love.graphics.printf("Click Anywhere To Start", 0, screenH / 2 + 100,screenW, "center")
         elseif visible and won then
             love.graphics.printf("Click Anywhere To Continue",0, screenH - 50 ,screenW, "center")
         end
@@ -963,23 +970,20 @@ function love.draw()
         if totalshot >0 then
             love.graphics.print(math.floor(100 - (shotsmiss/totalshot) * 100) .. "%" , 950, 460, 0,2,2)
         end
-
-        
-        
         ----------------press anywhere to continue flash 
     end
-    love.graphics.setColor(1,1,1,0.6)
+    love.graphics.setColor(0,0,0,1)
 
-    if not showstats and not gameover then
+    if not gameover then
         if currentcrank == 1 and not inmenu  then
-            love.graphics.printf("Click to Shoot\nKill the fake humans." ,0, screenH/2 -350 ,screenW/2, "center",0,2,2 )
-        elseif currentcrank == 2 then
-            love.graphics.printf("Press Tab To Close\nAnd to Open Stats\nRemember to close stats if you need guidelines  " ,-600, screenH/2 -350 ,screenW, "center",0,2,2 )
+            love.graphics.printf("Click to Shoot\nKill the fake humans." ,0, screenH/1 - 70 ,screenW/1, "center",0,1,1 )
         elseif currentcrank == 5 then
-            love.graphics.printf("Kill The Minions First." ,0, screenH/2 -350 ,screenW/2, "center",0,2,2 )
+            love.graphics.printf("Kill The Minions First." ,0, screenH/1 -70 ,screenW/1, "center",0,1,1 )
         elseif currentcrank == 7 then
-            love.graphics.printf("Wait For Them To Stop." ,0, screenH/2 -350 ,screenW/2, "center",0,2,2 )
+            love.graphics.printf("Wait For Them To Stop." ,0, screenH/1 -70 ,screenW/1, "center",0,1,1 )
         end
+    else
+        love.graphics.printf("Shoot Me To Restart" ,0, screenH/1 -70 ,screenW/1, "center",0,1,1 )
     end
 
     love.graphics.setColor(1,1,1)
