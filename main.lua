@@ -234,7 +234,7 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 1-----------------------------------
+local currentcrank = 11      -----------------------------------
 crankstats = {
     { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0, UFO = 0},
     { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0, UFO = 0},
@@ -242,11 +242,12 @@ crankstats = {
     { cranknum = 4,  crankreq = 1.2 , totalalien = 24, normal = 172, totalbuilding = 2, boss = 0, UFO = 0},
     { cranknum = 5,  crankreq = 1.6 , totalalien = 21, normal = 208, totalbuilding = 3, boss = 1, UFO = 0},
     { cranknum = 6,  crankreq = 1.96, totalalien = 18, normal = 244, totalbuilding = 3, boss = 2, UFO = 0},
-    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 3, boss = 2, UFO = 1},
-    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 3, boss = 3, UFO = 1},
-    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 4, boss = 3, UFO = 2},
-    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 4, boss = 4, UFO = 2},
-    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 5, boss = 5, UFO = 3},
+    { cranknum = 7,  crankreq = 2.35 , totalalien = 15, normal = 280, totalbuilding = 3, boss = 1, UFO = 1},
+    { cranknum = 8,  crankreq = 2.75 , totalalien = 12, normal = 316, totalbuilding = 3, boss = 1, UFO = 2},
+    { cranknum = 9,  crankreq = 3.12 , totalalien = 9, normal = 330, totalbuilding = 4, boss = 3, UFO = 3},
+    { cranknum = 10, crankreq = 3.52, totalalien = 6, normal = 316, totalbuilding = 4, boss = 4, UFO = 3},
+    { cranknum = 11, crankreq = 3.98 , totalalien = 3, normal = 345, totalbuilding = 5, boss = 5, UFO = 4},
+    {cranknum = 12, crankreq = 0, totalalien = 0, normal = 500, totalbuilding = 9, boss = 0, UFO = 0}
 }
 
 local totalbuilding = crankstats[currentcrank].totalbuilding     ---- dont put too much
@@ -265,11 +266,13 @@ function MakeBuilding()
             building = {
                 x = love.math.random(100, screenW - 100),
                 w = 128,
-                h = 256,
                 img = love.math.random(1, #buildings),
                 y = love.math.random(256, screenH - 256),                     --- change this too btw
                 isbuilding = true
             }
+
+            local height = buildings[building.img]:getHeight()*2
+            building.h = height
 
             for i, p in ipairs(drawable) do
                 if p.isbuilding and AABBcollision(building, p) then
@@ -280,6 +283,7 @@ function MakeBuilding()
 
         if not overlap then
             table.insert(drawable, building)
+
         end
     end
 end
@@ -299,9 +303,12 @@ function restart()
     crankshow = false
     currentcrank = 1
     ufokills = 0
-
+    humanskilled = 0
     bosskills = 0 
     time = 0
+    wintime = 0
+    shotsmiss =0
+    totalshot = 0
     
     crank.angle = -1
 end
@@ -342,6 +349,8 @@ function love.load()
     heart = love.graphics.newImage("Heart.png")
 
     tilesimg = love.graphics.newImage("Grass Tileset.png")
+
+    Winscreenimg = love.graphics.newImage("Winscreen.png")
 
     quads[1] = love.graphics.newQuad(0, 0, 16, 16, tilesimg)       -- grass
     quads[2] = love.graphics.newQuad(32, 0, 16, 16, tilesimg)      -- top dirt
@@ -416,11 +425,18 @@ function love.load()
     showstats = false
     gameover = false
 
+    time = 0
     kills = 0
     bosskills = 0
     ufokills = 0
+    wintime =0
+
+    humanskilled = 0
 
     crankshow = false  
+
+    totalshot = 0
+    shotsmiss = 0
     
     crank.angle = -1
 end
@@ -445,13 +461,14 @@ function Crank()
     bosskills = 0
     ufokills = 0
 
-    time = 0
+    won = false
 end
 
 function love.update(dt)
 
     mx = (love.mouse.getX() - love.graphics.getWidth() / 2) / scale + screenW / 2
     my = (love.mouse.getY() - love.graphics.getHeight() / 2) / scale + screenH / 2
+    
     crosshair.x = mx
     crosshair.y = my
 
@@ -461,7 +478,19 @@ function love.update(dt)
         time = time + dt
     end
 
-    if not inmenu then
+    if won then
+        inmenu = false
+        love.mouse.setVisible(true)
+        if wintime == 0 then
+            wintime = time
+        end
+    end
+
+    if currentcrank >= 12 then
+        won = true
+    end
+
+    if not inmenu and not won then
         love.mouse.setVisible(false)
     else
         love.mouse.setVisible(true)
@@ -681,7 +710,8 @@ end
 
 function love.mousepressed(x, y, button)
     if button == 1 then
-        if not inmenu then
+        if not inmenu and not won then
+            totalshot = totalshot +1
             shootsfx:stop()
             shootsfx:play()
             shoot = true
@@ -698,7 +728,7 @@ function love.mousepressed(x, y, button)
             end
 
             if top ~= 0 then
-
+                
                 if drawable[top].isalien == true and not drawable[top].isboss and not drawable[top].isUFO and not drawable[top].isengineer then
                     makegravestone(drawable[top], goo, love.math.random(1,100))
                     kills = kills + 1
@@ -752,13 +782,25 @@ function love.mousepressed(x, y, button)
                     audio:play()
 
                     life = life - 1
+                    humanskilled = humanskilled +1
                     makegravestone(drawable[top], graveimg)
                     table.remove(drawable, top)
                     if life <= 0 then
                         gameover = true
                     end
+                elseif drawable[top].isbuilding then
+                    shotsmiss = shotsmiss +1
                 end
+            else
+                shotsmiss = shotsmiss +1
             end
+        elseif won then
+
+            gameover = false
+            inmenu = true
+            restart()
+            won = false
+            
         else
             inmenu = false
             Crank()
@@ -843,7 +885,7 @@ function love.draw()
 
 
     love.graphics.setColor(1, 1, 1)
-    if not inmenu then
+    if not inmenu and not won  then
         love.graphics.draw(crosshair.img, mx, my, 0, 4, 4, crosshair.img:getWidth() / 2, crosshair.img:getHeight() / 2)
     end
 
@@ -893,17 +935,40 @@ function love.draw()
             crank.oy)
     end
 
-    if inmenu then
+    if inmenu or won then
         love.graphics.setFont(ont)
-        love.graphics.draw(logo, screenW / 2, screenH / 2, 0, 5, 5, logo:getWidth() / 2, logo:getHeight() / 2)
-        
-        if visible then
-            love.graphics.printf("Press Anywhere To Start", 0, screenH / 2 + 100,screenW, "center")
+        if inmenu then
+            love.graphics.draw(logo, screenW / 2, screenH / 2, 0, 5, 5, logo:getWidth() / 2, logo:getHeight() / 2)
         end
-        love.graphics.setFont(font)
+        
+        if visible and inmenu then
+            love.graphics.printf("Press Anywhere To Start", 0, screenH / 2 + 100,screenW, "center")
+        elseif visible and won then
+            love.graphics.printf("Click Anywhere To Continue",0, screenH - 50 ,screenW, "center")
+        end
     end
 
+    love.graphics.setFont(ont)
 
+    if won then
+        love.graphics.draw(Winscreenimg, 0, 0, 0 , 2,2) ---screenW *8/10, screenH*8/10
+
+        love.graphics.setColor(0,0,0)
+        local min = math.floor(wintime/60)
+        local sec = math.floor(wintime%60 + 0.5)
+-----
+        love.graphics.print(min .. ":" .. sec ,950,  300, 0 ,2,2 )
+        love.graphics.print(humanskilled, 950, 340, 0,2,2)
+        love.graphics.print(life, 950, 380, 0,2,2)
+        if totalshot >0 then
+            love.graphics.print(math.floor(100 - (shotsmiss/totalshot) * 100) .. "%" , 950, 460, 0,2,2)
+        end
+
+        
+        
+        ----------------press anywhere to continue flash 
+    end
+    love.graphics.setColor(1,1,1)
 
     love.graphics.setCanvas()
 
