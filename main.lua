@@ -234,7 +234,7 @@ function SpawnAlien()
 end
 
 
-local currentcrank = 11      -----------------------------------
+local currentcrank = 1      -----------------------------------
 crankstats = {
     { cranknum = 1,  crankreq = 0.01 , totalalien = 33, normal = 64, totalbuilding = 0, boss = 0, UFO = 0},
     { cranknum = 2,  crankreq = 0.44, totalalien = 30, normal = 100, totalbuilding = 1, boss = 0, UFO = 0},
@@ -968,6 +968,20 @@ function love.draw()
         
         ----------------press anywhere to continue flash 
     end
+    love.graphics.setColor(1,1,1,0.6)
+
+    if not showstats and not gameover then
+        if currentcrank == 1 and not inmenu  then
+            love.graphics.printf("Click to Shoot\nKill the fake humans." ,0, screenH/2 -350 ,screenW/2, "center",0,2,2 )
+        elseif currentcrank == 2 then
+            love.graphics.printf("Press Tab To Close\nAnd to Open Stats\nRemember to close stats if you need guidelines  " ,-600, screenH/2 -350 ,screenW, "center",0,2,2 )
+        elseif currentcrank == 5 then
+            love.graphics.printf("Kill The Minions First." ,0, screenH/2 -350 ,screenW/2, "center",0,2,2 )
+        elseif currentcrank == 7 then
+            love.graphics.printf("Wait For Them To Stop." ,0, screenH/2 -350 ,screenW/2, "center",0,2,2 )
+        end
+    end
+
     love.graphics.setColor(1,1,1)
 
     love.graphics.setCanvas()
